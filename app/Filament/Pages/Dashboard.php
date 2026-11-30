@@ -10,7 +10,7 @@ class Dashboard extends BaseDashboard
 {
     protected static ?string $navigationLabel = 'Tableau de bord';
 
-    protected static ?string $title = 'Vue d’ensemble GAMEHUB';
+    protected static ?string $title = 'Vue d’ensemble OrdiGame';
 
     /** @return array<class-string> */
     public function getWidgets(): array

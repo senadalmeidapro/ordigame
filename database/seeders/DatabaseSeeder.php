@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            GameHubAccessControlSeeder::class,
+            OrdiGameAccessControlSeeder::class,
             GameCatalogSeeder::class,
         ]);
     }

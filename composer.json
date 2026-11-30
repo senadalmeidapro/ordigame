@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "gamehub/platform",
+    "name": "ordigame/platform",
     "type": "project",
-    "description": "GAMEHUB digital storefront built with Laravel and Livewire.",
+    "description": "OrdiGame digital storefront built with Laravel and Livewire.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {

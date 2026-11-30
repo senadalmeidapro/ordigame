@@ -20,7 +20,7 @@ return new class extends Migration
             $this->dropProductTypeChecks();
 
             DB::statement("ALTER TABLE products ALTER COLUMN type SET DEFAULT 'game'");
-            DB::statement("ALTER TABLE products ADD CONSTRAINT gamehub_products_type_check CHECK (type = 'game')");
+            DB::statement("ALTER TABLE products ADD CONSTRAINT ordigame_products_type_check CHECK (type = 'game')");
 
             return;
         }
@@ -39,7 +39,7 @@ return new class extends Migration
             $this->dropProductTypeChecks();
 
             DB::statement('ALTER TABLE products ALTER COLUMN type DROP DEFAULT');
-            DB::statement("ALTER TABLE products ADD CONSTRAINT gamehub_products_type_check CHECK (type IN ('game', 'photo', 'video'))");
+            DB::statement("ALTER TABLE products ADD CONSTRAINT ordigame_products_type_check CHECK (type IN ('game', 'photo', 'video'))");
 
             return;
         }

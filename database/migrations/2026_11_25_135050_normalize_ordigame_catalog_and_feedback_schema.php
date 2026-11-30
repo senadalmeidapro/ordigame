@@ -116,8 +116,14 @@ return new class extends Migration
                 }
             }
 
-            if ($this->constraintExists('gamehub_product_reviews_rating_check')) {
-                DB::statement('ALTER TABLE product_reviews DROP CONSTRAINT gamehub_product_reviews_rating_check');
+            $ratingConstraint = DB::table('pg_constraint')
+                ->where('conrelid', DB::raw("'product_reviews'::regclass"))
+                ->where('contype', 'c')
+                ->whereRaw("pg_get_constraintdef(oid) ILIKE '%rating%'")
+                ->value('conname');
+
+            if ($ratingConstraint) {
+                DB::statement(sprintf('ALTER TABLE product_reviews DROP CONSTRAINT "%s"', str_replace('"', '""', $ratingConstraint)));
             }
         }
 
@@ -201,7 +207,7 @@ return new class extends Migration
 
     private function constraintName(string $table, string $column): string
     {
-        return "gamehub_{$table}_{$column}_check";
+        return "ordigame_{$table}_{$column}_check";
     }
 
     private function constraintExists(string $constraint): bool

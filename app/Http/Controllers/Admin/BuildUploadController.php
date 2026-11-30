@@ -44,7 +44,7 @@ class BuildUploadController extends Controller
             'upload_id' => ['required', 'uuid'],
             'chunk_index' => ['required', 'integer', 'min:0'],
             'total_chunks' => ['required', 'integer', 'min:1', 'max:20480'],
-            'file_size_bytes' => ['required', 'integer', 'min:1', 'max:'.(int) config('gamehub.max_build_bytes', 21474836480)],
+            'file_size_bytes' => ['required', 'integer', 'min:1', 'max:'.(int) config('ordigame.max_build_bytes', 21474836480)],
             'filename' => ['required', 'string', 'max:255'],
             'chunk' => ['required', 'file', 'max:'.self::MAX_CHUNK_KB],
         ]);
@@ -84,7 +84,7 @@ class BuildUploadController extends Controller
         $data = $request->validate([
             'upload_id' => ['required', 'uuid'],
             'total_chunks' => ['required', 'integer', 'min:1', 'max:20480'],
-            'file_size_bytes' => ['required', 'integer', 'min:1', 'max:'.(int) config('gamehub.max_build_bytes', 21474836480)],
+            'file_size_bytes' => ['required', 'integer', 'min:1', 'max:'.(int) config('ordigame.max_build_bytes', 21474836480)],
         ]);
 
         $disk = Storage::disk(self::DISK);

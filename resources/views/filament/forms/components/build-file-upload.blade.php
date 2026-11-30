@@ -12,7 +12,7 @@
             filenamePath: @js($getFilenameStatePath()),
             sizePath: @js($getSizeStatePath()),
             shaPath: @js($getSha256StatePath()),
-            maxBytes: @js((int) config('gamehub.max_build_bytes')),
+            maxBytes: @js((int) config('ordigame.max_build_bytes')),
         })"
         class="space-y-2"
     >

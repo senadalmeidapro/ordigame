@@ -1,6 +1,6 @@
-﻿# GAMEHUB — Plan d’exécution et suivi de la roadmap
+# OrdiGame — Plan d’exécution et suivi de la roadmap
 
-Ce document transforme le périmètre du [dossier de conception GAMEHUB](<GAMEHUB — Definitive Scope and Design Dossier (Laravel).md>) en tâches de développement suivables.
+Ce document transforme le périmètre du [dossier de conception OrdiGame](<OrdiGame — Definitive Scope and Design Dossier (Laravel).md>) en tâches de développement suivables.
 
 ## Comment utiliser ce plan
 
@@ -14,7 +14,7 @@ Ce document transforme le périmètre du [dossier de conception GAMEHUB](<GAMEHU
 
 ### Situation constatée dans le dépôt au 26 novembre 2026
 
-- [x] Le schéma et les modèles GAMEHUB sont présents par domaine sous `app/Models`.
+- [x] Le schéma et les modèles OrdiGame sont présents par domaine sous `app/Models`.
 - [x] Le panneau `/admin`, ses groupes de navigation et les ressources Filament Catalogue, Commerce, Paiements, Finance, Bibliothèque, Support, Identité et Plateforme sont présents.
 - [x] Le catalogue comprend les formulaires de jeux, les médias, les versions, les fichiers, les exigences système, les catégories, les genres, les plateformes et les éditeurs.
 - [x] Les catégories et genres sont hiérarchisés; le dashboard Filament et ses indicateurs initiaux existent.
@@ -98,7 +98,7 @@ Les cases des jours restent un plan d’acceptation et ne sont pas cochées au s
 ### Jour 5 — Navigation, expérience et revue de la semaine
 
 - [ ] Organiser la navigation Filament par domaines : Catalogue, Commerce, Clients et support, Finance, Configuration.
-- [ ] Appliquer l’identité GAMEHUB, le titre et les libellés français utiles.
+- [ ] Appliquer l’identité OrdiGame, le titre et les libellés français utiles.
 - [ ] Masquer les entrées de navigation inaccessibles au rôle connecté; conserver le contrôle serveur par policy.
 - [ ] Faire une revue manuelle avec chaque rôle de test.
 - [ ] Mettre à jour l’état de la semaine et consigner les blocages ci-dessous.
@@ -340,7 +340,7 @@ Les cases des jours restent un plan d’acceptation et ne sont pas cochées au s
 
 ### Jour 1 — Structure boutique
 
-- [ ] Construire le layout public GAMEHUB : navigation, recherche, accès compte, panier et pied de page.
+- [ ] Construire le layout public OrdiGame : navigation, recherche, accès compte, panier et pied de page.
 - [ ] Prévoir les états connecté, visiteur et petit écran.
 - [ ] Rendre accessibles les liens légaux et les pages d’aide prévues.
 

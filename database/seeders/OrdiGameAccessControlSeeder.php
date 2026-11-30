@@ -9,7 +9,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
-class GameHubAccessControlSeeder extends Seeder
+class OrdiGameAccessControlSeeder extends Seeder
 {
     public function run(): void
     {
@@ -63,29 +63,29 @@ class GameHubAccessControlSeeder extends Seeder
 
     private function seedSuperAdmin(): void
     {
-        $email = env('GAMEHUB_ADMIN_EMAIL');
-        $password = env('GAMEHUB_ADMIN_PASSWORD');
+        $email = env('ORDIGAME_ADMIN_EMAIL');
+        $password = env('ORDIGAME_ADMIN_PASSWORD');
 
         if (blank($email) && blank($password)) {
             return;
         }
 
         if (blank($email) || blank($password)) {
-            throw new InvalidArgumentException('Set both GAMEHUB_ADMIN_EMAIL and GAMEHUB_ADMIN_PASSWORD to seed the GameHub administrator.');
+            throw new InvalidArgumentException('Set both ORDIGAME_ADMIN_EMAIL and ORDIGAME_ADMIN_PASSWORD to seed the OrdiGame administrator.');
         }
 
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('GAMEHUB_ADMIN_EMAIL must be a valid email address.');
+            throw new InvalidArgumentException('ORDIGAME_ADMIN_EMAIL must be a valid email address.');
         }
 
         if (strlen($password) < 12) {
-            throw new InvalidArgumentException('GAMEHUB_ADMIN_PASSWORD must contain at least 12 characters.');
+            throw new InvalidArgumentException('ORDIGAME_ADMIN_PASSWORD must contain at least 12 characters.');
         }
 
         $admin = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => env('GAMEHUB_ADMIN_NAME', 'GAMEHUB Admin'),
+                'name' => env('ORDIGAME_ADMIN_NAME', 'OrdiGame Admin'),
                 'password' => $password,
             ],
         );

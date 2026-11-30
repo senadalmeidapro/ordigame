@@ -17,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -41,120 +42,130 @@ class ProductForm
             Hidden::make('type')
                 ->default('game')
                 ->required(),
-            TextInput::make('title')
-                ->label('Titre du jeu')
-                ->required()
-                ->maxLength(255),
-            TextInput::make('slug')
-                ->label('Identifiant URL')
-                ->required()
-                ->maxLength(255)
-                ->unique(ignoreRecord: true),
-            TextInput::make('price_amount')
-                ->label('Prix (XOF)')
-                ->required()
-                ->numeric()
-                ->minValue(0),
-            Placeholder::make('rating_summary')
-                ->label('Note moyenne')
-                ->content(fn (?Product $record): string => self::ratingSummary($record)),
-            Toggle::make('colors_are_manual')
-                ->label('Verrouiller les couleurs personnalisées')
-                ->default(false)
-                ->live()
-                ->afterStateUpdated(function (bool $state, Set $set, ?Product $record): void {
-                    if ($state || ! $record) {
-                        return;
-                    }
+            Grid::make(['default' => 1, 'lg' => 5])
+                ->schema([
+                    Grid::make(1)
+                        ->schema([
+                            Placeholder::make('current_cover')
+                                ->label('Jaquette principale actuelle')
+                                ->content(fn (?Product $record): string => self::coverPreview($record))
+                                ->html(),
+                            FileUpload::make('cover_upload')
+                                ->label('Nouvelle jaquette principale')
+                                ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+                                ->rules(CoverFormat::LibraryCapsule->validationRules())
+                                ->validationMessages(['dimensions' => 'La jaquette principale doit respecter le format 2:3 et mesurer au minimum 600 x 900 pixels.'])
+                                ->disk('local')
+                                ->directory('product-media/covers')
+                                ->visibility('private')
+                                ->dehydrated(false)
+                                ->live()
+                                ->afterStateUpdated(function (?TemporaryUploadedFile $state, Set $set, Get $get): void {
+                                    if (! $state || (bool) $get('colors_are_manual')) {
+                                        return;
+                                    }
 
-                    $cover = $record->getFirstMedia('cover');
+                                    $path = $state->getRealPath();
 
-                    if (! $cover) {
-                        return;
-                    }
+                                    if (! is_string($path)) {
+                                        return;
+                                    }
 
-                    $colors = app(ProductCoverColorDetector::class)->detect($cover->getPath());
+                                    $colors = app(ProductCoverColorDetector::class)->detect($path);
 
-                    if (! $colors) {
-                        return;
-                    }
+                                    if (! $colors) {
+                                        return;
+                                    }
 
-                    $set('primary_color', $colors['primary_color']);
-                    $set('secondary_color', $colors['secondary_color']);
-                })
-                ->helperText('Activé : les couleurs sont conservées lors du remplacement de la jaquette. Désactivé : elles sont détectées automatiquement.'),
-            ColorPicker::make('primary_color')
-                ->label('Couleur principale')
-                ->hex()
-                ->nullable()
-                ->rule('regex:/^#[0-9A-Fa-f]{6}$/')
-                ->afterStateHydrated(function (Set $set, ?Product $record): void {
-                    if (! $record || $record->colors_are_manual || ($record->primary_color && $record->secondary_color)) {
-                        return;
-                    }
+                                    $set('primary_color', $colors['primary_color']);
+                                    $set('secondary_color', $colors['secondary_color']);
+                                })
+                                ->helperText('Format fixe : '.CoverFormat::LibraryCapsule->label().'. Les images plus grandes sont admises si elles gardent ces proportions.'),
+                        ])
+                        ->columnSpan(['default' => 1, 'lg' => 2]),
+                    Grid::make(1)
+                        ->schema([
+                            TextInput::make('title')
+                                ->label('Titre du jeu')
+                                ->required()
+                                ->maxLength(255),
+                            TextInput::make('slug')
+                                ->label('Identifiant URL')
+                                ->required()
+                                ->maxLength(255)
+                                ->unique(ignoreRecord: true),
+                            TextInput::make('price_amount')
+                                ->label('Prix (XOF)')
+                                ->required()
+                                ->numeric()
+                                ->minValue(0),
+                            Placeholder::make('rating_summary')
+                                ->label('Note moyenne')
+                                ->content(fn (?Product $record): string => self::ratingSummary($record)),
+                            Toggle::make('colors_are_manual')
+                                ->label('Verrouiller les couleurs personnalisées')
+                                ->default(false)
+                                ->live()
+                                ->afterStateUpdated(function (bool $state, Set $set, ?Product $record): void {
+                                    if ($state || ! $record) {
+                                        return;
+                                    }
 
-                    $cover = $record->getFirstMedia('cover');
+                                    $cover = $record->getFirstMedia('cover');
 
-                    if (! $cover) {
-                        return;
-                    }
+                                    if (! $cover) {
+                                        return;
+                                    }
 
-                    $colors = app(ProductCoverColorDetector::class)->detect($cover->getPath());
+                                    $colors = app(ProductCoverColorDetector::class)->detect($cover->getPath());
 
-                    if (! $colors) {
-                        return;
-                    }
+                                    if (! $colors) {
+                                        return;
+                                    }
 
-                    $set('primary_color', $colors['primary_color']);
-                    $set('secondary_color', $colors['secondary_color']);
-                })
-                ->live()
-                ->afterStateUpdated(fn (Set $set) => $set('colors_are_manual', true))
-                ->helperText('Couleur dominante détectée depuis la jaquette. La modifier verrouille les deux couleurs.'),
-            ColorPicker::make('secondary_color')
-                ->label('Couleur secondaire')
-                ->hex()
-                ->nullable()
-                ->rule('regex:/^#[0-9A-Fa-f]{6}$/')
-                ->live()
-                ->afterStateUpdated(fn (Set $set) => $set('colors_are_manual', true)),
-            Placeholder::make('current_cover')
-                ->label('Jaquette principale actuelle')
-                ->content(fn (?Product $record): string => self::coverPreview($record))
-                ->html()
-                ->columnSpanFull(),
-            FileUpload::make('cover_upload')
-                ->label('Nouvelle jaquette principale')
-                ->image()
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
-                ->rules(CoverFormat::LibraryCapsule->validationRules())
-                ->validationMessages(['dimensions' => 'La jaquette principale doit respecter le format 2:3 et mesurer au minimum 600 x 900 pixels.'])
-                ->disk('local')
-                ->directory('product-media/covers')
-                ->visibility('private')
-                ->dehydrated(false)
-                ->live()
-                ->afterStateUpdated(function (?TemporaryUploadedFile $state, Set $set, Get $get): void {
-                    if (! $state || (bool) $get('colors_are_manual')) {
-                        return;
-                    }
+                                    $set('primary_color', $colors['primary_color']);
+                                    $set('secondary_color', $colors['secondary_color']);
+                                })
+                                ->helperText('Activé : les couleurs sont conservées lors du remplacement de la jaquette. Désactivé : elles sont détectées automatiquement.'),
+                            ColorPicker::make('primary_color')
+                                ->label('Couleur principale')
+                                ->hex()
+                                ->nullable()
+                                ->rule('regex:/^#[0-9A-Fa-f]{6}$/')
+                                ->afterStateHydrated(function (Set $set, ?Product $record): void {
+                                    if (! $record || $record->colors_are_manual || ($record->primary_color && $record->secondary_color)) {
+                                        return;
+                                    }
 
-                    $path = $state->getRealPath();
+                                    $cover = $record->getFirstMedia('cover');
 
-                    if (! is_string($path)) {
-                        return;
-                    }
+                                    if (! $cover) {
+                                        return;
+                                    }
 
-                    $colors = app(ProductCoverColorDetector::class)->detect($path);
+                                    $colors = app(ProductCoverColorDetector::class)->detect($cover->getPath());
 
-                    if (! $colors) {
-                        return;
-                    }
+                                    if (! $colors) {
+                                        return;
+                                    }
 
-                    $set('primary_color', $colors['primary_color']);
-                    $set('secondary_color', $colors['secondary_color']);
-                })
-                ->helperText('Format fixe : '.CoverFormat::LibraryCapsule->label().'. Les images plus grandes sont admises si elles gardent ces proportions.')
+                                    $set('primary_color', $colors['primary_color']);
+                                    $set('secondary_color', $colors['secondary_color']);
+                                })
+                                ->live()
+                                ->afterStateUpdated(fn (Set $set) => $set('colors_are_manual', true))
+                                ->helperText('Couleur dominante détectée depuis la jaquette. La modifier verrouille les deux couleurs.'),
+                            ColorPicker::make('secondary_color')
+                                ->label('Couleur secondaire')
+                                ->hex()
+                                ->nullable()
+                                ->rule('regex:/^#[0-9A-Fa-f]{6}$/')
+                                ->live()
+                                ->afterStateUpdated(fn (Set $set) => $set('colors_are_manual', true)),
+                        ])
+                        ->columnSpan(['default' => 1, 'lg' => 3]),
+                ])
                 ->columnSpanFull(),
         ];
     }

@@ -28,7 +28,7 @@ class ProductCreateForm
             ->components([
                 ...ProductForm::basicComponents(),
                 Tabs::make('Jeu')
-                    ->extraAttributes(['class' => 'gamehub-centered-tabs'])
+                    ->extraAttributes(['class' => 'ordigame-centered-tabs'])
                     ->tabs([
                         Tab::make('Jaquettes')
                             ->schema([

@@ -26,9 +26,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName('OrdiGame')
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<style>.gamehub-centered-tabs > .fi-tabs { width: 100%; justify-content: center; }</style>',
+                fn (): string => '<style>.ordigame-centered-tabs > .fi-tabs { width: 100%; justify-content: center; }</style>',
             )
             ->colors([
                 'primary' => Color::Amber,
