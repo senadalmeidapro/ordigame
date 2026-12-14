@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Catalog\Products\Pages;
 
 use App\Filament\Resources\Catalog\Products\ProductResource;
+use App\Models\Catalog\Product;
 use App\Services\Catalog\PublishProduct;
+use App\Services\Notifications\AdminNotifier;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -39,6 +41,17 @@ class ViewProduct extends ViewRecord
                         return;
                     }
                     Notification::make()->title('Jeu publié')->success()->send();
+
+                    $title = $this->record instanceof Product ? $this->record->title : 'Le jeu';
+
+                    app(AdminNotifier::class)->notifyPermission(
+                        permission: 'catalog.manage',
+                        title: 'Jeu publié',
+                        body: $title.' est maintenant visible dans le catalogue.',
+                        icon: 'heroicon-o-rocket-launch',
+                        exceptUserIds: [auth()->id()],
+                    );
+
                     $this->record->refresh();
                 }),
         ];

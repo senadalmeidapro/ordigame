@@ -60,6 +60,11 @@ class LicenceResource extends Resource
         return LicencesTable::configure($table);
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     public static function getRelations(): array
     {
         return [

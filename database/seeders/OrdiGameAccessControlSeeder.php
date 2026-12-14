@@ -63,8 +63,8 @@ class OrdiGameAccessControlSeeder extends Seeder
 
     private function seedSuperAdmin(): void
     {
-        $email = env('ORDIGAME_ADMIN_EMAIL');
-        $password = env('ORDIGAME_ADMIN_PASSWORD');
+        $email = config('app.admin.email');
+        $password = config('app.admin.password');
 
         if (blank($email) && blank($password)) {
             return;
@@ -85,7 +85,7 @@ class OrdiGameAccessControlSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => env('ORDIGAME_ADMIN_NAME', 'OrdiGame Admin'),
+                'name' => config('app.admin.name'),
                 'password' => $password,
             ],
         );

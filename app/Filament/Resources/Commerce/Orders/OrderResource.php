@@ -60,6 +60,11 @@ class OrderResource extends Resource
         return OrdersTable::configure($table);
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     public static function getRelations(): array
     {
         return [

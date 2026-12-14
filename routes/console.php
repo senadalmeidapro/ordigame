@@ -25,3 +25,8 @@ Schedule::call(function (): void {
         }
     }
 })->dailyAt('03:00')->name('prune-incomplete-build-uploads')->withoutOverlapping();
+
+Schedule::command('admin:send-reminders')
+    ->dailyAt('12:59')
+    ->name('admin-daily-reminders')
+    ->withoutOverlapping();

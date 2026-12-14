@@ -5,8 +5,10 @@ namespace App\Filament\Resources\Catalog\Products\Pages;
 use App\Enums\Catalog\CoverFormat;
 use App\Filament\Resources\Catalog\Products\ProductResource;
 use App\Filament\Resources\Catalog\Products\Schemas\ProductEditForm;
+use App\Models\Catalog\Product;
 use App\Services\Catalog\ProductCoverColorDetector;
 use App\Services\Catalog\PublishProduct;
+use App\Services\Notifications\AdminNotifier;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -64,6 +66,17 @@ class EditProduct extends EditRecord
                         return;
                     }
                     Notification::make()->title('Jeu publié')->success()->send();
+
+                    $title = $this->record instanceof Product ? $this->record->title : 'Le jeu';
+
+                    app(AdminNotifier::class)->notifyPermission(
+                        permission: 'catalog.manage',
+                        title: 'Jeu publié',
+                        body: $title.' est maintenant visible dans le catalogue.',
+                        icon: 'heroicon-o-rocket-launch',
+                        exceptUserIds: [auth()->id()],
+                    );
+
                     $this->refreshFormData(['status', 'published_at']);
                 }),
             DeleteAction::make(),

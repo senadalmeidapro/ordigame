@@ -60,6 +60,11 @@ class PaymentResource extends Resource
         return PaymentsTable::configure($table);
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     public static function getRelations(): array
     {
         return [

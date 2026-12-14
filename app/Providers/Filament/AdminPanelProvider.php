@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Enums\DatabaseNotificationsPosition;
+use Filament\Enums\GlobalSearchPosition;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -26,7 +28,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->databaseNotifications()
+//            ->databaseNotifications(position: DatabaseNotificationsPosition::Sidebar)
             ->brandName('OrdiGame')
+            ->homeUrl(config('app.url'))
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<style>.ordigame-centered-tabs > .fi-tabs { width: 100%; justify-content: center; }</style>',
@@ -45,6 +50,10 @@ class AdminPanelProvider extends PanelProvider
                 'Identite et acces',
                 'Plateforme',
             ])
+
+/*            ->globalSearch(
+                position: GlobalSearchPosition::Sidebar
+            )*/
             ->discoverResources(in: app_path('Filament/Resources/Catalog'), for: 'App\Filament\Resources\Catalog')
             ->discoverResources(in: app_path('Filament/Resources/Feedback'), for: 'App\Filament\Resources\Feedback')
             ->discoverResources(in: app_path('Filament/Resources/Commerce'), for: 'App\Filament\Resources\Commerce')
