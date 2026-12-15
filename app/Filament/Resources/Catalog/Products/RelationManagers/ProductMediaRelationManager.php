@@ -84,7 +84,7 @@ class ProductMediaRelationManager extends RelationManager
                                 : ['video/mp4', 'video/webm', 'video/quicktime'])
                             ->required(),
                     ])
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true)
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true)
                     ->action(function (array $data): void {
                         $this->getOwnerRecord()
                             ->addMediaFromDisk($data['file'], 'local')
@@ -94,13 +94,13 @@ class ProductMediaRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true),
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true),
                 DeleteAction::make()
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true),
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true),
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true),
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true),
             ]);
     }
 
@@ -118,6 +118,6 @@ class ProductMediaRelationManager extends RelationManager
 
     public function isReadOnly(): bool
     {
-        return parent::isReadOnly() || auth()->user()?->can('catalog.manage') !== true;
+        return parent::isReadOnly() || auth('admin')->user()?->can('catalog.manage') !== true;
     }
 }

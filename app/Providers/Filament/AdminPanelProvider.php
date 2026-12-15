@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\Enums\GlobalSearchPosition;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -12,6 +14,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
+use App\Http\Middleware\UseAdminGuard;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,7 +30,16 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->authGuard('admin')
             ->login()
+            ->profile()
+            ->multiFactorAuthentication([
+                AppAuthentication::make()
+                    ->brandName('OrdiGame')
+                    ->recoverable(),
+                EmailAuthentication::make()
+                    ->codeExpiryMinutes(3),
+            ], isRequired: true)
             ->databaseNotifications()
 //            ->databaseNotifications(position: DatabaseNotificationsPosition::Sidebar)
             ->brandName('OrdiGame')
@@ -41,14 +53,16 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 'Catalogue',
-                'Avis et commentaires',
-                'Commerce',
+                'Ventes',
                 'Paiements',
                 'Finance',
-                'Bibliotheque',
+                'Bibliothèque',
+                'Clients',
                 'Support',
-                'Identite et acces',
-                'Plateforme',
+                'Contenu et communication',
+                'Équipe et accès',
+                'Paramètres',
+                'Système et audit',
             ])
 
 /*            ->globalSearch(
@@ -61,6 +75,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources/Finance'), for: 'App\Filament\Resources\Finance')
             ->discoverResources(in: app_path('Filament/Resources/Library'), for: 'App\Filament\Resources\Library')
             ->discoverResources(in: app_path('Filament/Resources/Support'), for: 'App\Filament\Resources\Support')
+            ->discoverResources(in: app_path('Filament/Resources/Clients'), for: 'App\Filament\Resources\Clients')
             ->discoverResources(in: app_path('Filament/Resources/Identity'), for: 'App\Filament\Resources\Identity')
             ->discoverResources(in: app_path('Filament/Resources/Platform'), for: 'App\Filament\Resources\Platform')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -69,6 +84,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                UseAdminGuard::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,

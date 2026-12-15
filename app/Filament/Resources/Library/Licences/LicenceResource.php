@@ -21,7 +21,7 @@ class LicenceResource extends Resource
 {
     protected static ?string $model = Licence::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Bibliotheque';
+    protected static string|\UnitEnum|null $navigationGroup = 'Bibliothèque';
 
     protected static ?string $navigationLabel = 'Licences';
 
@@ -84,7 +84,7 @@ class LicenceResource extends Resource
 
     public static function canViewAny(): bool
     {
-        $user = auth()->user();
+        $user = auth('admin')->user();
 
         return $user !== null && (
             (filled(static::$viewPermission) && $user->can(static::$viewPermission)) ||
@@ -99,21 +99,21 @@ class LicenceResource extends Resource
 
     public static function canCreate(): bool
     {
-        return static::$allowCreate && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowCreate && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canEdit(Model $record): bool
     {
-        return static::$allowEdit && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowEdit && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canDelete(Model $record): bool
     {
-        return static::$allowDelete && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowDelete && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canDeleteAny(): bool
     {
-        return static::$allowDelete && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowDelete && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 }

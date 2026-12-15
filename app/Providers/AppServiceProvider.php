@@ -72,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
         Permission::observe(OperationalAuditObserver::class);
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user->status !== 'active'
-                || $event->user->two_factor_confirmed_at === null
+                || $event->guard !== 'admin'
                 || ! $event->user->hasAnyRole(['super_admin', 'catalog_manager', 'finance_manager', 'marketing_manager', 'support_agent'])) {
                 return;
             }

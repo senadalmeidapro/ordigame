@@ -57,7 +57,7 @@ class LicencesTable
                             ->required()
                             ->rows(3),
                     ])
-                    ->visible(fn (Licence $record): bool => $record->status !== 'revoked' && auth()->user()?->can('licenses.revoke') === true)
+                    ->visible(fn (Licence $record): bool => $record->status !== 'revoked' && auth('admin')->user()?->can('licenses.revoke') === true)
                     ->action(fn (Licence $record, array $data) => $record->forceFill([
                         'status' => 'revoked',
                         'revoked_at' => now(),

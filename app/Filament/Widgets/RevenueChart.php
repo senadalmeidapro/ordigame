@@ -7,9 +7,16 @@ use Filament\Widgets\ChartWidget;
 
 class RevenueChart extends ChartWidget
 {
-    protected ?string $heading = 'Chiffre d’affaires';
+    protected static ?int $sort = 3;
+
+    protected ?string $heading = 'Ventes et chiffre d’affaires';
 
     public ?string $filter = '30d';
+
+    public static function canView(): bool
+    {
+        return auth('admin')->user()?->can('finance.view') ?? false;
+    }
 
     protected function getFilters(): ?array
     {
@@ -24,27 +31,36 @@ class RevenueChart extends ChartWidget
     protected function getData(): array
     {
         $days = match ($this->filter) {
-            '7d' => 7, '90d' => 90, default => 30
+            '7d' => 7,
+            '90d' => 90,
+            default => 30,
         };
         $start = now()->subDays($days - 1)->startOfDay();
         $rows = Order::query()
             ->where('status', 'paid')
             ->where('paid_at', '>=', $start)
-            ->selectRaw('DATE(paid_at) as day, SUM(total_amount) as amount')
+            ->selectRaw('DATE(paid_at) as day, SUM(total_amount) as amount, COUNT(*) as orders_count')
             ->groupByRaw('DATE(paid_at)')
             ->orderBy('day')
-            ->pluck('amount', 'day');
+            ->get()
+            ->keyBy('day');
 
         $labels = [];
-        $values = [];
+        $revenues = [];
+        $orders = [];
         for ($offset = $days - 1; $offset >= 0; $offset--) {
-            $day = now()->subDays($offset)->toDateString();
-            $labels[] = now()->subDays($offset)->format('d/m');
-            $values[] = (int) ($rows[$day] ?? 0);
+            $date = now()->subDays($offset);
+            $day = $date->toDateString();
+            $labels[] = $date->format('d/m');
+            $revenues[] = (int) ($rows[$day]->amount ?? 0);
+            $orders[] = (int) ($rows[$day]->orders_count ?? 0);
         }
 
         return [
-            'datasets' => [['label' => 'XOF encaissés', 'data' => $values, 'fill' => 'start']],
+            'datasets' => [
+                ['label' => 'Chiffre d’affaires (XOF)', 'data' => $revenues, 'fill' => 'start'],
+                ['label' => 'Commandes payées', 'data' => $orders],
+            ],
             'labels' => $labels,
         ];
     }

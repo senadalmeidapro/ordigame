@@ -82,7 +82,7 @@ class ProductCoverVariantsRelationManager extends RelationManager
                             ->validationMessages(['dimensions' => 'L’image ne respecte pas les dimensions du format selectionne.'])
                             ->required(),
                     ])
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true)
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true)
                     ->action(function (array $data): void {
                         $format = CoverFormat::from($data['format']);
                         $media = $this->getOwnerRecord()
@@ -128,18 +128,18 @@ class ProductCoverVariantsRelationManager extends RelationManager
                         $replacement->save();
                         $record->delete();
                     })
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true),
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true),
                 DeleteAction::make()
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true),
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true),
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true),
+                    ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true),
             ]);
     }
 
     public function isReadOnly(): bool
     {
-        return parent::isReadOnly() || auth()->user()?->can('catalog.manage') !== true;
+        return parent::isReadOnly() || auth('admin')->user()?->can('catalog.manage') !== true;
     }
 }

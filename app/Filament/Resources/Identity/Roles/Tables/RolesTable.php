@@ -16,6 +16,14 @@ class RolesTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'super_admin' => 'Super administrateur',
+                        'catalog_manager' => 'Gestionnaire du catalogue',
+                        'finance_manager' => 'Responsable financier',
+                        'marketing_manager' => 'Responsable marketing',
+                        'support_agent' => 'Support client',
+                        default => $state,
+                    })
                     ->searchable(),
                 TextColumn::make('guard_name')
                     ->searchable(),

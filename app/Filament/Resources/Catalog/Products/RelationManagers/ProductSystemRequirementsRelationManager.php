@@ -93,6 +93,6 @@ class ProductSystemRequirementsRelationManager extends RelationManager
 
     public function isReadOnly(): bool
     {
-        return parent::isReadOnly() || auth()->user()?->can('catalog.manage') !== true;
+        return parent::isReadOnly() || auth('admin')->user()?->can('catalog.manage') !== true;
     }
 }

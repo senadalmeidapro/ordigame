@@ -17,7 +17,7 @@ class ProductVersionForm
         return $schema
             ->components([
                 Select::make('product_id')
-                    ->label('Produit')
+                    ->label('Jeu')
                     ->relationship('product', 'title')
                     ->searchable()
                     ->preload()

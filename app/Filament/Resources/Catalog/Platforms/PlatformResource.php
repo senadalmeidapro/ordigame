@@ -84,7 +84,7 @@ class PlatformResource extends Resource
 
     public static function canViewAny(): bool
     {
-        $user = auth()->user();
+        $user = auth('admin')->user();
 
         return $user !== null && (
             (filled(static::$viewPermission) && $user->can(static::$viewPermission)) ||
@@ -99,19 +99,19 @@ class PlatformResource extends Resource
 
     public static function canCreate(): bool
     {
-        return static::$allowCreate && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowCreate && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canEdit(Model $record): bool
     {
-        return static::$allowEdit && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowEdit && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canDelete(Model $record): bool
     {
         return static::$allowDelete
             && filled(static::$managePermission)
-            && auth()->user()?->can(static::$managePermission) === true
+            && auth('admin')->user()?->can(static::$managePermission) === true
             && ! $record->productFiles()->exists()
             && ! $record->systemRequirements()->exists();
     }

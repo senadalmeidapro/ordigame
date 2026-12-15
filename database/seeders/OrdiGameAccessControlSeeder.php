@@ -25,7 +25,7 @@ class OrdiGameAccessControlSeeder extends Seeder
             'finance.view', 'finance.export',
             'licenses.view', 'licenses.revoke',
             'tickets.view', 'tickets.handle',
-            'users.view', 'users.manage',
+            'users.view', 'users.manage', 'clients.view',
             'roles.manage', 'permissions.manage',
             'settings.manage', 'audit.view', 'mail_logs.view', 'legal_pages.manage',
         ];
@@ -42,13 +42,14 @@ class OrdiGameAccessControlSeeder extends Seeder
             'super_admin' => $permissions,
             'catalog_manager' => ['catalog.view', 'catalog.manage'],
             'finance_manager' => [
-                'catalog.view', 'orders.view', 'payments.view', 'refunds.view', 'refunds.approve',
-                'finance.view', 'finance.export', 'tickets.view', 'licenses.view',
+                'orders.view', 'payments.view', 'refunds.view', 'refunds.approve', 'finance.view', 'finance.export',
             ],
-            'marketing_manager' => ['catalog.view', 'promotions.view', 'promotions.manage'],
+            'marketing_manager' => [
+                'promotions.view', 'promotions.manage', 'legal_pages.manage', 'mail_logs.view',
+            ],
             'support_agent' => [
                 'catalog.view', 'orders.view', 'payments.view', 'refunds.view', 'refunds.propose',
-                'licenses.view', 'licenses.revoke', 'tickets.view', 'tickets.handle', 'users.view',
+                'licenses.view', 'licenses.revoke', 'tickets.view', 'tickets.handle', 'clients.view',
             ],
         ];
 

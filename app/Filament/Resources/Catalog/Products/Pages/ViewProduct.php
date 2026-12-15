@@ -32,7 +32,7 @@ class ViewProduct extends ViewRecord
             Action::make('publish')
                 ->label('Publier le jeu')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('catalog.manage') === true && $this->record->status->value !== 'published')
+                ->visible(fn (): bool => auth('admin')->user()?->can('catalog.manage') === true && $this->record->status->value !== 'published')
                 ->action(function (): void {
                     $issues = app(PublishProduct::class)->publish($this->record);
                     if ($issues !== []) {
@@ -49,7 +49,7 @@ class ViewProduct extends ViewRecord
                         title: 'Jeu publié',
                         body: $title.' est maintenant visible dans le catalogue.',
                         icon: 'heroicon-o-rocket-launch',
-                        exceptUserIds: [auth()->id()],
+                        exceptUserIds: [auth('admin')->id()],
                     );
 
                     $this->record->refresh();

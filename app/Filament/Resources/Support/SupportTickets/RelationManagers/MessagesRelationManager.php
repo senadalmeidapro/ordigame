@@ -22,7 +22,7 @@ class MessagesRelationManager extends RelationManager
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Hidden::make('author_id')->default(fn () => auth()->id()),
+            Hidden::make('author_id')->default(fn () => auth('admin')->id()),
             Textarea::make('body')->label('Message')->required()->rows(5)->columnSpanFull(),
             Toggle::make('is_internal')->label('Note interne')->default(false),
         ]);
@@ -41,12 +41,12 @@ class MessagesRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()->label('Répondre / ajouter une note')
-                    ->mutateDataUsing(fn (array $data): array => [...$data, 'author_id' => auth()->id()]),
+                    ->mutateDataUsing(fn (array $data): array => [...$data, 'author_id' => auth('admin')->id()]),
             ]);
     }
 
     public function isReadOnly(): bool
     {
-        return auth()->user()?->can('tickets.handle') !== true;
+        return auth('admin')->user()?->can('tickets.handle') !== true;
     }
 }

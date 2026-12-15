@@ -16,18 +16,19 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Identite et acces';
+    protected static string|\UnitEnum|null $navigationGroup = 'Équipe et accès';
 
-    protected static ?string $navigationLabel = 'Utilisateurs';
+    protected static ?string $navigationLabel = 'Administrateurs';
 
-    protected static ?string $modelLabel = 'utilisateur';
+    protected static ?string $modelLabel = 'administrateur';
 
-    protected static ?string $pluralModelLabel = 'utilisateurs';
+    protected static ?string $pluralModelLabel = 'administrateurs';
 
     protected static ?string $viewPermission = 'users.view';
 
@@ -62,7 +63,7 @@ class UserResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::count();
+        return (string) static::getEloquentQuery()->count();
     }
 
     public static function getRelations(): array
@@ -84,12 +85,19 @@ class UserResource extends Resource
 
     public static function canViewAny(): bool
     {
-        $user = auth()->user();
+        $user = auth('admin')->user();
 
         return $user !== null && (
             (filled(static::$viewPermission) && $user->can(static::$viewPermission)) ||
             (filled(static::$managePermission) && $user->can(static::$managePermission))
         );
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->whereHas('roles', fn (Builder $query) => $query->whereIn('name', [
+            'super_admin', 'catalog_manager', 'finance_manager', 'marketing_manager', 'support_agent',
+        ]));
     }
 
     public static function canView(Model $record): bool
@@ -99,21 +107,21 @@ class UserResource extends Resource
 
     public static function canCreate(): bool
     {
-        return static::$allowCreate && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowCreate && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canEdit(Model $record): bool
     {
-        return static::$allowEdit && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowEdit && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canDelete(Model $record): bool
     {
-        return static::$allowDelete && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowDelete && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 
     public static function canDeleteAny(): bool
     {
-        return static::$allowDelete && filled(static::$managePermission) && auth()->user()?->can(static::$managePermission) === true;
+        return static::$allowDelete && filled(static::$managePermission) && auth('admin')->user()?->can(static::$managePermission) === true;
     }
 }

@@ -27,8 +27,15 @@ class UserInfolist
                     ->dateTime()
                     ->placeholder('-'),
                 TextEntry::make('two_factor_confirmed_at')
+                    ->label('TOTP de l’espace client confirmé le')
                     ->dateTime()
                     ->placeholder('-'),
+                TextEntry::make('app_authentication_secret')
+                    ->label('Application d’authentification admin')
+                    ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Configurée' : 'Non configurée'),
+                TextEntry::make('has_email_authentication')
+                    ->label('Code email admin')
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Activé' : 'Désactivé'),
                 TextEntry::make('status'),
                 TextEntry::make('phone')
                     ->placeholder('-'),

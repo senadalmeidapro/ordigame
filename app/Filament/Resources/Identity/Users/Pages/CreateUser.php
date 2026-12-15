@@ -22,7 +22,7 @@ class CreateUser extends CreateRecord
     protected function afterCreate(): void
     {
         AuditLog::query()->create([
-            'actor_id' => auth()->id(), 'action' => 'user.roles_assigned',
+            'actor_id' => auth('admin')->id(), 'action' => 'user.roles_assigned',
             'subject_type' => $this->record::class, 'subject_id' => $this->record->getKey(),
             'new_values' => ['roles' => $this->record->fresh()->roles()->pluck('name')->all()],
             'ip_address' => request()->ip(), 'created_at' => now(),

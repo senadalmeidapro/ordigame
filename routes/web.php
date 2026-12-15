@@ -19,7 +19,7 @@ Route::livewire('/donate', DonatePage::class)->name('donate');
 
 Route::prefix('admin/build-uploads')
     ->name('admin.build-uploads.')
-    ->middleware(['auth', EnsureActiveCatalogStaff::class])
+    ->middleware(['auth:admin', EnsureActiveCatalogStaff::class])
     ->controller(BuildUploadController::class)
     ->group(function (): void {
         Route::get('/{uploadId}', 'status')->whereUuid('uploadId')->name('status');

@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'ordigame_payments' => [
+        'enabled' => (bool) env('ORDIGAME_PAYMENTS_ENABLED', false),
+        'provider' => env('ORDIGAME_PAYMENT_PROVIDER'),
+        'validated' => (bool) env('ORDIGAME_PAYMENT_PROVIDER_VALIDATED', false),
+    ],
+
 ];

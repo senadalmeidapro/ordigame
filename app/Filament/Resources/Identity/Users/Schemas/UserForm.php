@@ -28,9 +28,20 @@ class UserForm
                 Select::make('roles')
                     ->label('Roles')
                     ->multiple()
-                    ->relationship('roles', 'name')
+                    ->relationship('roles', 'name', fn ($query) => $query->whereIn('name', [
+                        'super_admin', 'catalog_manager', 'finance_manager', 'marketing_manager', 'support_agent',
+                    ]))
+                    ->getOptionLabelFromRecordUsing(fn ($record): string => match ($record->name) {
+                        'super_admin' => 'Super administrateur',
+                        'catalog_manager' => 'Gestionnaire du catalogue',
+                        'finance_manager' => 'Responsable financier',
+                        'marketing_manager' => 'Responsable marketing',
+                        'support_agent' => 'Support client',
+                        default => $record->name,
+                    })
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->required(),
             ]);
     }
 }

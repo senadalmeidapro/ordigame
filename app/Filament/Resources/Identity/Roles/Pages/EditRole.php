@@ -37,7 +37,7 @@ class EditRole extends EditRecord
         }
 
         AuditLog::query()->create([
-            'actor_id' => auth()->id(), 'action' => 'role.permissions_changed',
+            'actor_id' => auth('admin')->id(), 'action' => 'role.permissions_changed',
             'subject_type' => $this->record::class, 'subject_id' => $this->record->getKey(),
             'old_values' => ['permissions' => $this->originalPermissionNames], 'new_values' => ['permissions' => $newPermissionNames],
             'ip_address' => request()->ip(), 'created_at' => now(),

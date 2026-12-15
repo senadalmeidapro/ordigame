@@ -37,7 +37,7 @@ class EditUser extends EditRecord
         }
 
         AuditLog::query()->create([
-            'actor_id' => auth()->id(), 'action' => 'user.roles_changed',
+            'actor_id' => auth('admin')->id(), 'action' => 'user.roles_changed',
             'subject_type' => $this->record::class, 'subject_id' => $this->record->getKey(),
             'old_values' => ['roles' => $this->originalRoleNames], 'new_values' => ['roles' => $newRoleNames],
             'ip_address' => request()->ip(), 'created_at' => now(),
