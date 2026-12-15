@@ -19,9 +19,9 @@ class LibraryPage extends Component
         return view('livewire.public.library-page', [
             'products' => Product::query()
                 ->with('media')
-                ->where('status', ProductStatus::Published->value)
-                ->whereNotNull('published_at')
-                ->latest('published_at')
+//                ->where('status', ProductStatus::Published->value)
+//                ->whereNotNull('published_at')
+//                ->latest('published_at')
                 ->paginate(24),
         ]);
     }

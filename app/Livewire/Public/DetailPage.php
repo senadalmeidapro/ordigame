@@ -16,7 +16,7 @@ class DetailPage extends Component
     {
         $this->product = Product::query()
             ->where('slug', $slug)
-            ->where('status', ProductStatus::Published->value)
+//            ->where('status', ProductStatus::Published->value)
             ->firstOrFail();
     }
 
@@ -27,8 +27,8 @@ class DetailPage extends Component
         return view('livewire.public.detail-page', [
             'product' => $this->product,
             'reviews' => $this->product->reviews()
-                ->where('status', ReviewStatus::Published->value)
-                ->latest('published_at')
+//                ->where('status', ReviewStatus::Published->value)
+//                ->latest('published_at')
                 ->get(),
         ])->title($this->product->title);
     }
