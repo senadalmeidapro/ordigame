@@ -19,8 +19,8 @@ class DownloadGrantsTable
                     ->searchable(),
                 TextColumn::make('productFile.id')
                     ->searchable(),
-                TextColumn::make('user.name')
-                    ->searchable(),
+                TextColumn::make('user.display_name')
+                    ->label('Utilisateur'),
                 TextColumn::make('ip_address')
                     ->searchable(),
                 TextColumn::make('issued_at')

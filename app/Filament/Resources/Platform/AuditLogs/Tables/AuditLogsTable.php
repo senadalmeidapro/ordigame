@@ -16,7 +16,7 @@ class AuditLogsTable
     {
         return $table
             ->columns([
-                TextColumn::make('user.name')->label('Auteur')->placeholder('Système')->searchable(),
+                TextColumn::make('user.display_name')->label('Auteur')->placeholder('Système'),
                 TextColumn::make('action')
                     ->searchable(),
                 TextColumn::make('subject_type')
@@ -32,7 +32,7 @@ class AuditLogsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('user')->label('Acteur')->relationship('user', 'name')->searchable()->preload(),
+                SelectFilter::make('user')->label('Acteur')->relationship('user', 'username')->searchable()->preload(),
                 SelectFilter::make('action')->label('Action')->options(fn (): array => AuditLog::query()->distinct()->orderBy('action')->pluck('action', 'action')->all()),
                 SelectFilter::make('subject_type')->label('Type d’objet')->options(fn (): array => AuditLog::query()->whereNotNull('subject_type')->distinct()->orderBy('subject_type')->pluck('subject_type', 'subject_type')->all()),
                 Filter::make('created_at')->label('Période')->form([

@@ -11,7 +11,7 @@ class LicenceInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('user.name')
+                TextEntry::make('user.display_name')
                     ->label('User'),
                 TextEntry::make('product.title')
                     ->label('Product'),

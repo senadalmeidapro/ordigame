@@ -16,7 +16,7 @@ class OrderForm
                 TextInput::make('reference')
                     ->required(),
                 Select::make('user_id')
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'username')
                     ->required(),
                 Select::make('promotion_id')
                     ->relationship('promotion', 'id'),

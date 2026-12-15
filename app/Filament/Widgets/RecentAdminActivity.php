@@ -25,7 +25,7 @@ class RecentAdminActivity extends TableWidget
             ->query(AuditLog::query()->with('user')->latest('created_at'))
             ->columns([
                 TextColumn::make('action')->label('Action')->searchable(),
-                TextColumn::make('user.name')->label('Administrateur')->placeholder('Système'),
+                TextColumn::make('user.display_name')->label('Administrateur')->placeholder('Système'),
                 TextColumn::make('subject_type')->label('Élément')->formatStateUsing(fn (?string $state): string => $state ? class_basename($state) : '—'),
                 TextColumn::make('created_at')->label('Date')->dateTime('d/m/Y H:i')->sortable(),
             ])

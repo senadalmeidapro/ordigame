@@ -26,7 +26,7 @@ class RecentOrders extends TableWidget
             ->query(Order::query()->with(['user', 'payments'])->latest())
             ->columns([
                 TextColumn::make('reference')->label('Commande')->searchable(),
-                TextColumn::make('user.name')->label('Client')->searchable(),
+                TextColumn::make('user.display_name')->label('Client'),
                 TextColumn::make('total_amount')
                     ->label('Montant')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', ' ').' XOF'),

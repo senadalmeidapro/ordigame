@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Identity\Users\Schemas;
 
+use App\Models\User;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -11,7 +13,13 @@ class UserInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('name'),
+                ImageEntry::make('avatar_url')
+                    ->label('Avatar')
+                    ->state(fn (User $record): ?string => $record->getFilamentAvatarUrl())
+                    ->circular()
+                    ->size(96),
+                TextEntry::make('display_name')->label('Nom complet'),
+                TextEntry::make('username')->label('Nom d’utilisateur'),
                 TextEntry::make('email')
                     ->label('Email address'),
                 TextEntry::make('roles.name')

@@ -21,7 +21,7 @@ class DownloadGrantForm
                     ->relationship('productFile', 'id')
                     ->required(),
                 Select::make('user_id')
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'username')
                     ->required(),
                 TextInput::make('ip_address'),
                 Textarea::make('user_agent')

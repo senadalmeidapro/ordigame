@@ -15,7 +15,7 @@ class LicenceForm
         return $schema
             ->components([
                 Select::make('user_id')
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'username')
                     ->required(),
                 Select::make('product_id')
                     ->relationship('product', 'title')

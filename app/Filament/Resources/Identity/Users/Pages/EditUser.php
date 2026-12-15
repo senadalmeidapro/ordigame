@@ -31,6 +31,12 @@ class EditUser extends EditRecord
 
     protected function afterSave(): void
     {
+        if (filled($this->data['avatar_upload'] ?? null)) {
+            $this->record
+                ->addMediaFromDisk($this->data['avatar_upload'], 'local')
+                ->toMediaCollection('avatar');
+        }
+
         $newRoleNames = $this->record->fresh()->roles()->orderBy('name')->pluck('name')->all();
         if ($this->originalRoleNames === $newRoleNames) {
             return;

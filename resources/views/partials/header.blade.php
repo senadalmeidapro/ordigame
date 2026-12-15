@@ -14,14 +14,47 @@
 
         <nav class="og-account" aria-label="{{ __('Compte') }}">
             @auth
-                <a href="{{ route('profile.edit') }}" wire:navigate>
-                    {{ __('Bonjour, :name', ['name' => auth()->user()->name]) }}
-                </a>
+                <flux:dropdown position="bottom" align="end" class="og-account__dropdown">
+                    <flux:button
+                        type="button"
+                        variant="ghost"
+                        class="og-account__trigger"
+                        aria-label="{{ __('Ouvrir le menu du compte de :name', ['name' => auth()->user()->display_name]) }}"
+                    >
+                        @if (auth()->user()->getFilamentAvatarUrl())
+                            <img src="{{ auth()->user()->getFilamentAvatarUrl() }}" alt="" class="og-avatar">
+                        @else
+                            <span class="og-avatar og-avatar--fallback" aria-hidden="true">{{ auth()->user()->initials() }}</span>
+                        @endif
+                        <span class="og-account__trigger-name">{{ auth()->user()->display_name }}</span>
+                        <flux:icon.chevron-down class="og-account__chevron" />
+                    </flux:button>
 
-                <form method="POST" action="{{ route('logout') }}" class="og-inline-form">
-                    @csrf
-                    <button type="submit" class="og-link-button">{{ __('Déconnexion') }}</button>
-                </form>
+                    <flux:menu class="og-account__menu">
+                        <div class="og-account-menu__identity">
+                            <strong>{{ auth()->user()->display_name }}</strong>
+                            <span>{{ auth()->user()->email }}</span>
+                        </div>
+
+                        <flux:menu.separator />
+
+                        <flux:menu.item href="{{ route('profile.edit') }}" wire:navigate icon="user">
+                            {{ __('Mon profil') }}
+                        </flux:menu.item>
+                        <flux:menu.item href="{{ route('security.edit') }}" wire:navigate icon="shield-check">
+                            {{ __('Sécurité et authentification') }}
+                        </flux:menu.item>
+
+                        <flux:menu.separator />
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" variant="danger">
+                                {{ __('Déconnexion') }}
+                            </flux:menu.item>
+                        </form>
+                    </flux:menu>
+                </flux:dropdown>
             @else
                 <a href="{{ route('login') }}" wire:navigate class="og-button og-button--ghost">{{ __('Connexion') }}</a>
                 <a href="{{ route('register') }}" wire:navigate class="og-button">{{ __('Inscription') }}</a>

@@ -12,7 +12,7 @@ class OrderInfolist
         return $schema
             ->components([
                 TextEntry::make('reference'),
-                TextEntry::make('user.name')
+                TextEntry::make('user.display_name')
                     ->label('User'),
                 TextEntry::make('promotion.id')
                     ->label('Promotion')

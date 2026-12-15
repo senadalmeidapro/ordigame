@@ -15,8 +15,8 @@ class SupportTicketsTable
     {
         return $table
             ->columns([
-                TextColumn::make('user.name')
-                    ->searchable(),
+                TextColumn::make('user.display_name')
+                    ->label('Client'),
                 TextColumn::make('order.id')
                     ->searchable(),
                 TextColumn::make('assigned_to')

@@ -22,7 +22,7 @@ class GamePriceHistoryRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('old_price_amount')->label('Ancien prix')->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', ' ').' XOF'),
                 TextColumn::make('new_price_amount')->label('Nouveau prix')->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', ' ').' XOF'),
-                TextColumn::make('changedBy.name')->label('Modifié par')->placeholder('Système'),
+                TextColumn::make('changedBy.display_name')->label('Modifié par')->placeholder('Système'),
                 TextColumn::make('changed_at')->label('Date')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->defaultSort('changed_at', 'desc');

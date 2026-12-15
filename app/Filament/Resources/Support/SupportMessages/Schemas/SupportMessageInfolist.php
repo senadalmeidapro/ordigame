@@ -14,7 +14,7 @@ class SupportMessageInfolist
             ->components([
                 TextEntry::make('ticket.id')
                     ->label('Ticket'),
-                TextEntry::make('author.name')
+                TextEntry::make('author.display_name')
                     ->label('Author')
                     ->placeholder('-'),
                 TextEntry::make('body')

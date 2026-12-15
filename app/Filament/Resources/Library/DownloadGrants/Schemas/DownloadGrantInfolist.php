@@ -15,7 +15,7 @@ class DownloadGrantInfolist
                     ->label('Licence'),
                 TextEntry::make('productFile.id')
                     ->label('Product file'),
-                TextEntry::make('user.name')
+                TextEntry::make('user.display_name')
                     ->label('User'),
                 TextEntry::make('ip_address')
                     ->placeholder('-'),

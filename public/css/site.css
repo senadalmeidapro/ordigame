@@ -168,6 +168,91 @@ body.og-body {
     font-size: 0.9rem;
 }
 
+.og-account__dropdown {
+    display: inline-flex;
+    align-items: center;
+}
+
+.og-account__trigger {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 8px 4px 4px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--og-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.og-account__trigger:hover,
+.og-account__trigger[aria-expanded='true'] {
+    border-color: var(--og-border);
+    background: var(--og-surface);
+}
+
+.og-account__trigger-name {
+    max-width: 180px;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.og-account__chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--og-muted);
+}
+
+.og-account__menu {
+    min-width: 248px;
+}
+
+.og-account-menu__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+}
+
+.og-account-menu__identity strong {
+    overflow: hidden;
+    color: var(--og-text);
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.og-account-menu__identity span {
+    overflow: hidden;
+    color: var(--og-muted);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.og-avatar {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.og-avatar--fallback {
+    background: var(--og-primary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
 .og-inline-form {
     margin: 0;
 }

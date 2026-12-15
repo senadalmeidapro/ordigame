@@ -20,8 +20,8 @@ class OrdersTable
             ->columns([
                 TextColumn::make('reference')
                     ->searchable(),
-                TextColumn::make('user.name')
-                    ->searchable(),
+                TextColumn::make('user.display_name')
+                    ->label('Client'),
                 TextColumn::make('promotion.id')
                     ->searchable(),
                 TextColumn::make('status')
@@ -61,7 +61,7 @@ class OrdersTable
                 SelectFilter::make('status')->label('Statut')->options([
                     'pending' => 'En attente', 'paid' => 'Payée', 'expired' => 'Expirée', 'cancelled' => 'Annulée', 'refunded' => 'Remboursée',
                 ]),
-                SelectFilter::make('user')->label('Client')->relationship('user', 'name')->searchable()->preload(),
+                SelectFilter::make('user')->label('Client')->relationship('user', 'username')->searchable()->preload(),
                 Filter::make('created_at')->label('Date de commande')->form([
                     DatePicker::make('from')->label('Du'), DatePicker::make('until')->label('Au'),
                 ])->query(fn ($query, array $data) => $query

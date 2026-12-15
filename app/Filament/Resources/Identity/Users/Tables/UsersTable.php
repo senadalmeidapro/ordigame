@@ -6,9 +6,10 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use App\Models\User;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use App\Models\User;
 
 class UsersTable
 {
@@ -16,8 +17,16 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-                    ->searchable(),
+                ImageColumn::make('avatar_url')
+                    ->label('Avatar')
+                    ->state(fn (User $record): ?string => $record->getFilamentAvatarUrl())
+                    ->circular()
+                    ->size(40),
+                TextColumn::make('display_name')
+                    ->label('Nom complet')
+                    ->state(fn (User $record): string => $record->display_name),
+                TextColumn::make('username')
+                    ->label('Nom d’utilisateur'),
                 TextColumn::make('email')
                     ->label('Adresse courriel')
                     ->searchable(),

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Identity\Users\Schemas;
 
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -12,8 +13,28 @@ class UserForm
     {
         return $schema
             ->components([
-                TextInput::make('name')
+                TextInput::make('first_name')
+                    ->label('Prénom')
                     ->required(),
+                TextInput::make('last_name')
+                    ->label('Nom')
+                    ->required(),
+                TextInput::make('username')
+                    ->label('Nom d’utilisateur')
+                    ->rules(['alpha_dash:ascii'])
+                    ->maxLength(30)
+                    ->unique(ignoreRecord: true)
+                    ->required(),
+                FileUpload::make('avatar_upload')
+                    ->label('Avatar')
+                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+                    ->maxSize(2048)
+                    ->disk('local')
+                    ->directory('user-avatars')
+                    ->visibility('private')
+                    ->dehydrated(false)
+                    ->helperText('Image JPEG, PNG, WebP ou AVIF, 2 Mo maximum.'),
                 TextInput::make('email')
                     ->label('Adresse courriel')
                     ->email()

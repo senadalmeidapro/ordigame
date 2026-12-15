@@ -33,7 +33,7 @@ class MessagesRelationManager extends RelationManager
         return $table
             ->defaultSort('created_at')
             ->columns([
-                TextColumn::make('author.name')->label('Auteur')->placeholder('Système'),
+                TextColumn::make('author.display_name')->label('Auteur')->placeholder('Système'),
                 TextColumn::make('body')->label('Message')->wrap()->limit(240),
                 TextColumn::make('is_internal')->label('Interne')->badge()
                     ->formatStateUsing(fn (bool $state): string => $state ? 'Oui' : 'Client visible'),

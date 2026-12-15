@@ -124,9 +124,11 @@ return [
     ],
 
     'admin' => [
-        'name' => env('ADMIN_NAME'),
-        'email' => env('ADMIN_EMAIL'),
-        'password' => env('ADMIN_PASSWORD'),
-    ]
+        'first_name' => env('ORDIGAME_ADMIN_FIRST_NAME'),
+        'last_name' => env('ORDIGAME_ADMIN_LAST_NAME'),
+        'username' => env('ORDIGAME_ADMIN_USERNAME', 'ordigame-admin'),
+        'email' => env('ORDIGAME_ADMIN_EMAIL', env('ADMIN_EMAIL')),
+        'password' => env('ORDIGAME_ADMIN_PASSWORD', env('ADMIN_PASSWORD')),
+    ],
 
 ];

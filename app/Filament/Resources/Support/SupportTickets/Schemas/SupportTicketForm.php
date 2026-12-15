@@ -14,7 +14,7 @@ class SupportTicketForm
             ->components([
                 Select::make('user_id')
                     ->label('Client')
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'username')
                     ->searchable()
                     ->preload()
                     ->required(),
@@ -24,7 +24,7 @@ class SupportTicketForm
                     ->searchable(),
                 Select::make('assigned_to')
                     ->label('Assigne a')
-                    ->relationship('assignedUser', 'name')
+                    ->relationship('assignedUser', 'username')
                     ->searchable(),
                 TextInput::make('subject')
                     ->required(),

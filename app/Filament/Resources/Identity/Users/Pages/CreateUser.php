@@ -21,6 +21,12 @@ class CreateUser extends CreateRecord
 
     protected function afterCreate(): void
     {
+        if (filled($this->data['avatar_upload'] ?? null)) {
+            $this->record
+                ->addMediaFromDisk($this->data['avatar_upload'], 'local')
+                ->toMediaCollection('avatar');
+        }
+
         AuditLog::query()->create([
             'actor_id' => auth('admin')->id(), 'action' => 'user.roles_assigned',
             'subject_type' => $this->record::class, 'subject_id' => $this->record->getKey(),

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -86,7 +87,9 @@ class OrdiGameAccessControlSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => config('app.admin.name'),
+                'first_name' => config('app.admin.first_name'),
+                'last_name' => config('app.admin.last_name'),
+                'username' => config('app.admin.username') ?: Str::slug(Str::before($email, '@')),
                 'password' => $password,
             ],
         );

@@ -18,8 +18,8 @@ class LicencesTable
     {
         return $table
             ->columns([
-                TextColumn::make('user.name')
-                    ->searchable(),
+                TextColumn::make('user.display_name')
+                    ->label('Utilisateur'),
                 TextColumn::make('product.title')
                     ->searchable(),
                 TextColumn::make('orderItem.id')

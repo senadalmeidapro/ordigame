@@ -18,8 +18,8 @@ class SupportMessagesTable
             ->columns([
                 TextColumn::make('ticket.id')
                     ->searchable(),
-                TextColumn::make('author.name')
-                    ->searchable(),
+                TextColumn::make('author.display_name')
+                    ->label('Auteur'),
                 IconColumn::make('is_internal')
                     ->boolean(),
                 TextColumn::make('created_at')
