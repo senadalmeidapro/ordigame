@@ -131,4 +131,6 @@ return [
         'password' => env('ORDIGAME_ADMIN_PASSWORD', env('ADMIN_PASSWORD')),
     ],
 
+    'support_email' => env('ORDIGAME_SUPPORT_EMAIL'),
+
 ];

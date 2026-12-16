@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Commerce\Promotions\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class PromotionInfolist
@@ -12,27 +13,32 @@ class PromotionInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('code'),
-                TextEntry::make('type'),
-                TextEntry::make('value')
-                    ->numeric(),
-                TextEntry::make('starts_at')
-                    ->dateTime(),
-                TextEntry::make('ends_at')
-                    ->dateTime(),
-                TextEntry::make('max_uses')
-                    ->numeric()
-                    ->placeholder('-'),
-                TextEntry::make('max_uses_per_user')
-                    ->numeric(),
-                IconEntry::make('is_active')
-                    ->boolean(),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                Section::make('Offre')
+                    ->description('Code promotionnel et valeur accordée.')
+                    ->schema([
+                        TextEntry::make('code')->label('Code')->badge()->copyable(),
+                        IconEntry::make('is_active')->label('Active')->boolean(),
+                        TextEntry::make('type')->label('Type'),
+                        TextEntry::make('value')->label('Valeur')->numeric(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Période et limites')
+                    ->schema([
+                        TextEntry::make('starts_at')->label('Commence le')->dateTime(),
+                        TextEntry::make('ends_at')->label('Se termine le')->dateTime(),
+                        TextEntry::make('max_uses')->label('Utilisations maximales')->numeric()->placeholder('Sans limite'),
+                        TextEntry::make('max_uses_per_user')->label('Par client')->numeric(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Historique')
+                    ->schema([
+                        TextEntry::make('created_at')->label('Créée le')->dateTime()->placeholder('-'),
+                        TextEntry::make('updated_at')->label('Modifiée le')->dateTime()->placeholder('-'),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
             ]);
     }
 }

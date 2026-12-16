@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Platform\MailLogs;
 
-use App\Filament\Resources\Platform\MailLogs\Pages\CreateMailLog;
-use App\Filament\Resources\Platform\MailLogs\Pages\EditMailLog;
 use App\Filament\Resources\Platform\MailLogs\Pages\ListMailLogs;
 use App\Filament\Resources\Platform\MailLogs\Pages\ViewMailLog;
 use App\Filament\Resources\Platform\MailLogs\Schemas\MailLogForm;
@@ -76,9 +74,7 @@ class MailLogResource extends Resource
     {
         return [
             'index' => ListMailLogs::route('/'),
-            'create' => CreateMailLog::route('/create'),
             'view' => ViewMailLog::route('/{record}'),
-            'edit' => EditMailLog::route('/{record}/edit'),
         ];
     }
 

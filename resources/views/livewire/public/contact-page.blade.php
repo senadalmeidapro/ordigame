@@ -22,6 +22,14 @@
 
     <div class="mt-8 max-w-3xl">
         <x-ui.data-display.card padding="lg">
+            @error('form')
+                <div class="mb-5" role="alert">
+                    <x-ui.feedback.alert variant="danger" title="{{ __('Message non envoyé') }}">
+                        {{ $message }}
+                    </x-ui.feedback.alert>
+                </div>
+            @enderror
+
             <form wire:submit="submit" class="space-y-5">
                 <x-ui.forms.input
                     name="name"

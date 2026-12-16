@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Finance\LedgerEntries\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class LedgerEntryInfolist
@@ -11,25 +12,25 @@ class LedgerEntryInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('type'),
-                TextEntry::make('order.id')
-                    ->label('Order')
-                    ->placeholder('-'),
-                TextEntry::make('payment.id')
-                    ->label('Payment')
-                    ->placeholder('-'),
-                TextEntry::make('refund.id')
-                    ->label('Refund')
-                    ->placeholder('-'),
-                TextEntry::make('amount')
-                    ->numeric(),
-                TextEntry::make('currency'),
-                TextEntry::make('occurred_at')
-                    ->dateTime(),
-                TextEntry::make('description'),
-                TextEntry::make('reverses_id')
-                    ->numeric()
-                    ->placeholder('-'),
+                Section::make('Mouvement financier')
+                    ->schema([
+                        TextEntry::make('type')->label('Type')->badge(),
+                        TextEntry::make('amount')->label('Montant')->numeric(),
+                        TextEntry::make('currency')->label('Devise'),
+                        TextEntry::make('occurred_at')->label('Enregistré le')->dateTime(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Origine et rapprochement')
+                    ->schema([
+                        TextEntry::make('order.id')->label('Commande')->placeholder('-'),
+                        TextEntry::make('payment.id')->label('Paiement')->placeholder('-'),
+                        TextEntry::make('refund.id')->label('Remboursement')->placeholder('-'),
+                        TextEntry::make('reverses_id')->label('Écriture annulée')->numeric()->placeholder('-'),
+                        TextEntry::make('description')->label('Détail')->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
             ]);
     }
 }

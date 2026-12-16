@@ -2,10 +2,8 @@
 
 namespace App\Filament\Resources\Platform\MailLogs\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -20,7 +18,18 @@ class MailLogsTable
                 TextColumn::make('template')
                     ->searchable(),
                 TextColumn::make('status')
-                    ->searchable(),
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'sent' => 'success',
+                        'failed' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'sent' => 'Envoyé',
+                        'failed' => 'Échec',
+                        'logged' => 'Journalisé',
+                        default => $state,
+                    }),
                 TextColumn::make('provider_message_id')
                     ->searchable(),
                 TextColumn::make('sent_at')
@@ -36,16 +45,11 @@ class MailLogsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('status')
+                    ->options(['sent' => 'Envoyé', 'logged' => 'Journalisé', 'failed' => 'Échec']),
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }

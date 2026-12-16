@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Platform\Settings\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class SettingInfolist
@@ -11,13 +12,18 @@ class SettingInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('key'),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                Section::make('Paramètre')
+                    ->schema([
+                        TextEntry::make('key')->label('Clé')->copyable(),
+                    ])
+                    ->columnSpanFull(),
+                Section::make('Historique')
+                    ->schema([
+                        TextEntry::make('created_at')->label('Créé le')->dateTime()->placeholder('-'),
+                        TextEntry::make('updated_at')->label('Modifié le')->dateTime()->placeholder('-'),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
             ]);
     }
 }

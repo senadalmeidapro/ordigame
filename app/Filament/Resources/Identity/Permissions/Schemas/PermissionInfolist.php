@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Identity\Permissions\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class PermissionInfolist
@@ -11,14 +12,20 @@ class PermissionInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('name'),
-                TextEntry::make('guard_name'),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                Section::make('Permission')
+                    ->schema([
+                        TextEntry::make('name')->label('Nom de la permission')->badge(),
+                        TextEntry::make('guard_name')->label('Espace d’authentification'),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Historique')
+                    ->schema([
+                        TextEntry::make('created_at')->label('Créée le')->dateTime()->placeholder('-'),
+                        TextEntry::make('updated_at')->label('Modifiée le')->dateTime()->placeholder('-'),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
             ]);
     }
 }

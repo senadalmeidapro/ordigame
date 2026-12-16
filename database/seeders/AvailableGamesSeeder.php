@@ -115,9 +115,16 @@ class AvailableGamesSeeder extends Seeder
     public function run(): void
     {
         $games = require __DIR__.'/data/available_games.php';
+        $editorialCopy = require __DIR__.'/data/game_editorial_copy.php';
         $windows = Platform::firstOrCreate(['code' => 'windows'], ['name' => 'Windows']);
 
         foreach ($games as $game) {
+            $copy = $editorialCopy[$game['slug']] ?? null;
+
+            if (! $copy) {
+                throw new \LogicException('Missing editorial copy for game: '.$game['slug']);
+            }
+
             $publisher = $this->publisher($game['publisher']);
             $product = Product::firstOrNew(['slug' => $game['slug']]);
             $isNew = ! $product->exists;
@@ -126,8 +133,8 @@ class AvailableGamesSeeder extends Seeder
                 'publisher_id' => $publisher->id,
                 'type' => ProductType::Game,
                 'title' => $game['title'],
-                'summary' => $this->summary($game),
-                'description' => $this->description($game),
+                'summary' => $copy['summary'],
+                'description' => $copy['description'],
                 'price_amount' => $game['price_xof'],
             ]);
 
@@ -206,58 +213,13 @@ class AvailableGamesSeeder extends Seeder
         );
     }
 
-    /** @param array<string, mixed> $game */
-    private function summary(array $game): string
-    {
-        return Str::limit(implode(' · ', array_filter([
-            $game['genre'] ?? null,
-            $game['play_modes'] ?? null,
-            isset($game['release']) ? 'Sortie : '.$game['release'] : null,
-        ])), 500, '');
-    }
-
-    /** @param array<string, mixed> $game */
-    private function description(array $game): string
-    {
-        $escape = fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $paragraph = fn (string $label, ?string $value): ?string => filled($value)
-            ? '<p><strong>'.$escape($label).' :</strong> '.$escape($value).'</p>'
-            : null;
-        $parts = array_filter([
-            $paragraph('Date de sortie', $game['release'] ?? null),
-            $paragraph('Développeur', $game['developer'] ?? null),
-            $paragraph('Éditeur', $game['publisher'] ?? null),
-            $paragraph('Genres', $game['genre'] ?? null),
-            $paragraph('Modes de jeu', $game['play_modes'] ?? null),
-            filled($game['synopsis'] ?? null)
-                ? '<h3>Résumé (contient des spoilers)</h3><p>'.nl2br($escape($game['synopsis'])).'</p>'
-                : null,
-            $paragraph('Configuration minimale', $game['minimum_requirements'] ?? null),
-            $paragraph('Configuration recommandée', $game['recommended_requirements'] ?? null),
-            $this->officialLink($game['officialUrl'] ?? null, $game['officialLabel'] ?? null, $escape),
-        ]);
-
-        return implode("\n", $parts);
-    }
-
-    private function officialLink(?string $url, ?string $label, callable $escape): ?string
-    {
-        if (! filled($url) || ! filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https') {
-            return null;
-        }
-
-        return '<p><a href="'.$escape($url).'" target="_blank" rel="noopener noreferrer">'
-            .$escape($label ?: 'Source officielle').'</a></p>';
-    }
-
     private function seedRequirements(Product $product, Platform $platform, string $tier, string $text): void
     {
         if (blank($text)) {
             return;
         }
 
-        // Keep editorial/source notes out of the structured fields. The complete
-        // requirement text is already retained in the product description.
+        // Keep editorial/source notes out of the structured requirement fields.
         $text = preg_split('/\s*>\s*Requirements above\b/i', $text, 2)[0] ?? $text;
         $segments = preg_split('/\s*(?:;|,|\.(?!\d))\s*/u', $text) ?: [];
         $findSegment = static function (string $pattern) use ($segments): ?string {
