@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Catalog\Products\Schemas;
 use App\Models\Catalog\Product;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Filament\Schemas\Schema;
 
 class ProductInfolist
@@ -16,7 +18,17 @@ class ProductInfolist
                 ImageEntry::make('cover')
                     ->label('Jaquette principale')
                     ->state(fn (Product $record): ?string => $record->getFirstMediaUrl('cover') ?: null)
-                    ->height(180),
+                    ->imageHeight('580px')
+                    ->imageWidth('387px')
+                    ->extraImgAttributes(['style' => 'aspect-ratio:2 / 3;object-fit:contain;']),
+                ViewEntry::make('media_gallery')
+                    ->label('Trailer, gameplays et artworks')
+                    ->view('filament.catalog.product-media-preview', fn (Product $record): array => [
+                        'trailer' => $record->getFirstMedia('trailers'),
+                        'gameplays' => $record->getMedia('gameplay'),
+                        'artworks' => $record->getMedia('artworks'),
+                    ])
+                    ->columnSpanFull(),
                 TextEntry::make('publisher.name')
                     ->label('Editeur')
                     ->placeholder('-'),
@@ -43,6 +55,10 @@ class ProductInfolist
                 TextEntry::make('summary')
                     ->placeholder('-'),
                 TextEntry::make('description')
+                    ->state(fn (Product $record): RichContentRenderer => RichContentRenderer::make($record->description)
+                        ->fileAttachmentsDisk('public')
+                        ->fileAttachmentsVisibility('public'))
+                    ->prose()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('price_amount')

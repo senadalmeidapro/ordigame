@@ -78,7 +78,7 @@
                 <header class="og-detail-section__header">
                     <h2 id="game-description-heading">{{ __('À propos du jeu') }}</h2>
                 </header>
-                <div class="og-game-description">{{ $product->description }}</div>
+                <div class="og-game-description">{!! $descriptionHtml !!}</div>
             </div>
         @endif
 
@@ -103,15 +103,48 @@
         </x-ui.data-display.card>
     </section>
 
-    @if ($screenshots->isNotEmpty())
+    @if ($trailer)
+        <section class="og-detail-section og-required-media" aria-labelledby="game-trailer-heading">
+            <header class="og-detail-section__header">
+                <h2 id="game-trailer-heading">{{ __('Trailer officiel') }}</h2>
+            </header>
+            <div class="og-video-frame">
+                <video controls preload="metadata" playsinline poster="{{ $cover }}">
+                    <source src="{{ $trailer->getUrl() }}" type="{{ $trailer->mime_type }}">
+                    {{ __('Votre navigateur ne prend pas en charge la lecture vidéo.') }}
+                </video>
+            </div>
+        </section>
+    @endif
+
+    @if ($gameplays->isNotEmpty())
+        <section class="og-detail-section og-required-media" aria-labelledby="game-gameplay-heading">
+            <header class="og-detail-section__header">
+                <h2 id="game-gameplay-heading">{{ __('Gameplay') }}</h2>
+            </header>
+            <div class="og-gameplay-grid">
+                @foreach ($gameplays as $gameplay)
+                    <article class="og-gameplay-card">
+                        <video controls preload="metadata" playsinline poster="{{ $cover }}">
+                            <source src="{{ $gameplay->getUrl() }}" type="{{ $gameplay->mime_type }}">
+                            {{ __('Votre navigateur ne prend pas en charge la lecture vidéo.') }}
+                        </video>
+                        <h3>{{ $gameplay->name ?: __('Gameplay :number', ['number' => $loop->iteration]) }}</h3>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($artworks->isNotEmpty())
         <section
             class="og-detail-section og-screenshot-gallery"
-            aria-labelledby="game-screenshots-heading"
+            aria-labelledby="game-artworks-heading"
             x-data="{ scroll(direction) { const rail = this.$refs.images; rail.scrollBy({ left: direction * Math.max(300, rail.clientWidth * 0.82), behavior: 'smooth' }); } }"
         >
             <header class="og-detail-section__header">
-                <h2 id="game-screenshots-heading">{{ __('Captures d’écran') }}</h2>
-                <div class="og-rail__controls" aria-label="{{ __('Contrôles des captures d’écran') }}">
+                <h2 id="game-artworks-heading">{{ __('Artworks') }}</h2>
+                <div class="og-rail__controls" aria-label="{{ __('Contrôles des artworks') }}">
                     <button type="button" class="og-rail__control" x-on:click="scroll(-1)" aria-label="{{ __('Faire défiler vers la gauche') }}">
                         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12.5 4.5-5.5 5.5 5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
                     </button>
@@ -120,12 +153,34 @@
                     </button>
                 </div>
             </header>
-
-            <div class="og-screenshot-gallery__track" x-ref="images" tabindex="0" aria-label="{{ __('Captures du jeu :title', ['title' => $product->title]) }}">
-                @foreach ($screenshots as $screenshot)
+            <div class="og-screenshot-gallery__track" x-ref="images" tabindex="0" aria-label="{{ __('Artworks du jeu :title', ['title' => $product->title]) }}">
+                @foreach ($artworks as $artwork)
                     <figure class="og-screenshot-gallery__item">
-                        <img src="{{ $screenshot->getUrl() }}" alt="{{ __('Capture :number de :title', ['number' => $loop->iteration, 'title' => $product->title]) }}" loading="lazy">
+                        <img src="{{ $artwork->getUrl() }}" alt="{{ $artwork->name ?: __('Artwork :number de :title', ['number' => $loop->iteration, 'title' => $product->title]) }}" loading="lazy">
                     </figure>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($complementaryMedia->isNotEmpty())
+        <section class="og-detail-section" aria-labelledby="game-complementary-media-heading">
+            <header class="og-detail-section__header">
+                <h2 id="game-complementary-media-heading">{{ __('Médias complémentaires') }}</h2>
+            </header>
+            <div class="og-complementary-media-grid">
+                @foreach ($complementaryMedia as $media)
+                    <article class="og-gameplay-card">
+                        @if (str_starts_with((string) $media->mime_type, 'image/'))
+                            <img src="{{ $media->getUrl() }}" alt="{{ $media->name }}" loading="lazy">
+                        @else
+                            <video controls preload="metadata" playsinline>
+                                <source src="{{ $media->getUrl() }}" type="{{ $media->mime_type }}">
+                                {{ __('Votre navigateur ne prend pas en charge la lecture vidéo.') }}
+                            </video>
+                        @endif
+                        <h3>{{ $media->name }}</h3>
+                    </article>
                 @endforeach
             </div>
         </section>

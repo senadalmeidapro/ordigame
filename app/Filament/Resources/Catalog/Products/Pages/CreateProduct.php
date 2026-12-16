@@ -37,7 +37,30 @@ class CreateProduct extends CreateRecord
             }
         }
 
-        foreach ($this->data['media_uploads'] ?? [] as $media) {
+        if (filled($this->data['trailer_upload'] ?? null)) {
+            $this->record
+                ->addMediaFromDisk($this->data['trailer_upload'], 'local')
+                ->usingName('Trailer')
+                ->toMediaCollection('trailers');
+        }
+
+        $gameplayNumber = 1;
+        foreach ($this->data['gameplay_uploads'] ?? [] as $file) {
+            $this->record
+                ->addMediaFromDisk($file, 'local')
+                ->usingName('Gameplay '.$gameplayNumber++)
+                ->toMediaCollection('gameplay');
+        }
+
+        $artworkNumber = 1;
+        foreach ($this->data['artwork_uploads'] ?? [] as $file) {
+            $this->record
+                ->addMediaFromDisk($file, 'local')
+                ->usingName('Artwork '.$artworkNumber++)
+                ->toMediaCollection('artworks');
+        }
+
+        foreach ($this->data['complementary_media_uploads'] ?? [] as $media) {
             if (blank($media['file'] ?? null)) {
                 continue;
             }

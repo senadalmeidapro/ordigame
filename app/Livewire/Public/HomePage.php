@@ -16,6 +16,7 @@ class HomePage extends Component
         return view('livewire.public.home-page', [
             'products' => Product::query()
                 ->with('media')
+                ->readyForCatalog()
                 ->where('status', ProductStatus::Published->value)
                 ->latest('published_at')
                 ->limit(8)

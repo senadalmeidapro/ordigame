@@ -16,6 +16,7 @@ use App\Models\Library\Licence;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -90,10 +91,11 @@ class Product extends Model implements HasMedia
         $this->addMediaCollection('cover_variants')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
-        $this->addMediaCollection('screenshots')
+        $this->addMediaCollection('artworks')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
         $this->addMediaCollection('trailers')
+            ->singleFile()
             ->acceptsMimeTypes(['video/mp4', 'video/webm', 'video/quicktime']);
 
         $this->addMediaCollection('gameplay')
@@ -104,6 +106,56 @@ class Product extends Model implements HasMedia
 
         $this->addMediaCollection('videos')
             ->acceptsMimeTypes(['video/mp4', 'video/webm', 'video/quicktime']);
+
+        $this->addMediaCollection('extra_media')
+            ->acceptsMimeTypes([
+                'image/jpeg', 'image/png', 'image/webp', 'image/avif',
+                'video/mp4', 'video/webm', 'video/quicktime',
+            ]);
+    }
+
+    /** @return list<string> */
+    public function requiredMediaIssues(): array
+    {
+        $issues = [];
+        $coverCount = $this->getMedia('cover')->count();
+        $trailerCount = $this->getMedia('trailers')->count();
+        $gameplayCount = $this->getMedia('gameplay')->count();
+        $artworkCount = $this->getMedia('artworks')->count();
+
+        if ($coverCount !== 1) {
+            $issues[] = 'Ajouter une cover.';
+        }
+
+        if ($trailerCount !== 1) {
+            $issues[] = 'Ajouter un trailer.';
+        }
+
+        if ($gameplayCount < 1 || $gameplayCount > 2) {
+            $issues[] = 'Ajouter un ou deux gameplays.';
+        }
+
+        if ($artworkCount < 1 || $artworkCount > 6) {
+            $issues[] = 'Ajouter entre un et six artworks.';
+        }
+
+        return $issues;
+    }
+
+    public function hasRequiredMedia(): bool
+    {
+        return $this->requiredMediaIssues() === [];
+    }
+
+    public function scopeReadyForCatalog(Builder $query): Builder
+    {
+        return $query
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'cover'), '=', 1)
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'trailers'), '=', 1)
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'gameplay'), '>=', 1)
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'gameplay'), '<=', 2)
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'artworks'), '>=', 1)
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'artworks'), '<=', 6);
     }
 
     public function publisher(): BelongsTo

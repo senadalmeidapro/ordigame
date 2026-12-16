@@ -48,6 +48,37 @@ class EditProduct extends EditRecord
                 }
             }
         }
+
+        if (filled($this->data['trailer_upload'] ?? null)) {
+            $this->record
+                ->addMediaFromDisk($this->data['trailer_upload'], 'local')
+                ->usingName('Trailer')
+                ->toMediaCollection('trailers');
+        }
+
+        if (filled($this->data['gameplay_uploads'] ?? null)) {
+            $this->record->clearMediaCollection('gameplay');
+
+            $gameplayNumber = 1;
+            foreach ($this->data['gameplay_uploads'] as $file) {
+                $this->record
+                    ->addMediaFromDisk($file, 'local')
+                    ->usingName('Gameplay '.$gameplayNumber++)
+                    ->toMediaCollection('gameplay');
+            }
+        }
+
+        if (filled($this->data['artwork_uploads'] ?? null)) {
+            $this->record->clearMediaCollection('artworks');
+
+            $artworkNumber = 1;
+            foreach ($this->data['artwork_uploads'] as $file) {
+                $this->record
+                    ->addMediaFromDisk($file, 'local')
+                    ->usingName('Artwork '.$artworkNumber++)
+                    ->toMediaCollection('artworks');
+            }
+        }
     }
 
     protected function getHeaderActions(): array

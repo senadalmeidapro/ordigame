@@ -17,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
@@ -30,10 +31,13 @@ class ProductCreateForm
                 Tabs::make('Jeu')
                     ->extraAttributes(['class' => 'ordigame-centered-tabs'])
                     ->tabs([
+                        Tab::make('À propos')
+                            ->schema(ProductForm::aboutComponents())
+                            ->columns(2),
                         Tab::make('Jaquettes')
                             ->schema([
                                 Repeater::make('cover_variants')
-                                    ->label('Formats derives de la jaquette principale')
+                                    ->label('Formats dérivés de la jaquette principale')
                                     ->schema([
                                         Select::make('format')
                                             ->label('Format de jaquette')
@@ -41,8 +45,11 @@ class ProductCreateForm
                                             ->live()
                                             ->required(),
                                         FileUpload::make('file')
-                                            ->label('Image de jaquette derivee')
+                                            ->label('Image de jaquette dérivée')
                                             ->image()
+                                            ->imagePreviewHeight(fn (Get $get): string => CoverFormat::tryFrom((string) $get('format'))?->previewHeight() ?? '260px')
+                                            ->imageAspectRatio(fn (Get $get): ?string => CoverFormat::tryFrom((string) $get('format'))?->ratio())
+                                            ->panelLayout('grid')
                                             ->acceptedFileTypes(fn (Get $get): array => CoverFormat::tryFrom((string) $get('format'))?->acceptedMimeTypes() ?? ['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
                                             ->rules(fn (Get $get): array => CoverFormat::tryFrom((string) $get('format'))?->validationRules() ?? [])
                                             ->validationMessages(['dimensions' => 'L’image ne respecte pas les dimensions du format selectionne.'])
@@ -54,77 +61,132 @@ class ProductCreateForm
                                     ])
                                     ->columns(2)
                                     ->collapsed()
-                                    ->addActionLabel('Ajouter un format derive')
+                                    ->addActionLabel('Ajouter un format dérivé')
                                     ->dehydrated(false)
                                     ->columnSpanFull(),
                             ]),
-                        Tab::make('A propos')
-                            ->schema(ProductForm::aboutComponents())
-                            ->columns(2),
+                        Tab::make('Trailer')
+                            ->schema([
+                                Section::make('Vidéo officielle')
+                                    ->description('Un seul trailer. Vidéo paysage 16:9 recommandée, idéalement 1920 × 1080.')
+                                    ->schema([
+                                        FileUpload::make('trailer_upload')
+                                            ->label('Trailer du jeu')
+                                            ->panelLayout('grid')
+                                            ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
+                                            ->openable()
+                                            ->downloadable()
+                                            ->disk('local')
+                                            ->directory('product-media/trailers')
+                                            ->visibility('private')
+                                            ->required()
+                                            ->dehydrated(false)
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columnSpanFull(),
+                            ]),
+                        Tab::make('Gameplays')
+                            ->schema([
+                                Section::make('Séquences de gameplay')
+                                    ->description('Importez une ou deux vidéos paysage 16:9, idéalement 1920 × 1080. Vous pouvez sélectionner plusieurs fichiers et les réordonner.')
+                                    ->schema([
+                                        FileUpload::make('gameplay_uploads')
+                                            ->label('Vidéos de gameplay (1 à 2 fichiers)')
+                                            ->multiple()
+                                            ->minFiles(1)
+                                            ->maxFiles(2)
+                                            ->reorderable()
+                                            ->panelLayout('grid')
+                                            ->openable()
+                                            ->downloadable()
+                                            ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
+                                            ->disk('local')
+                                            ->directory('product-media/gameplay')
+                                            ->visibility('private')
+                                            ->required()
+                                            ->dehydrated(false)
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columnSpanFull(),
+                            ]),
+                        Tab::make('Artworks')
+                            ->schema([
+                                Section::make('Galerie d’artworks')
+                                    ->description('Ajoutez une à six images paysage 16:9, idéalement 1920 × 1080. Les aperçus restent recadrés au même format.')
+                                    ->schema([
+                                        FileUpload::make('artwork_uploads')
+                                            ->label('Visuels du jeu (1 à 6 images)')
+                                            ->multiple()
+                                            ->minFiles(1)
+                                            ->maxFiles(6)
+                                            ->reorderable()
+                                            ->image()
+                                            ->imagePreviewHeight('220px')
+                                            ->imageAspectRatio('16 / 9')
+                                            ->panelLayout('grid')
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+                                            ->disk('local')
+                                            ->directory('product-media/artworks')
+                                            ->visibility('private')
+                                            ->required()
+                                            ->dehydrated(false)
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columnSpanFull(),
+                            ]),
                         Tab::make('Configurations')
                             ->schema([
                                 Repeater::make('systemRequirements')
                                     ->label('Configurations requises')
                                     ->relationship()
                                     ->schema([
-                                        Select::make('platform_id')
-                                            ->label('Systeme')
-                                            ->relationship('platform', 'name')
-                                            ->searchable()
-                                            ->preload()
-                                            ->required(),
-                                        Select::make('tier')
-                                            ->label('Niveau')
-                                            ->options(RequirementTier::class)
-                                            ->required(),
-                                        TextInput::make('os_version')
-                                            ->label('Version du systeme'),
-                                        TextInput::make('cpu')
-                                            ->label('Processeur'),
-                                        TextInput::make('ram')
-                                            ->label('Memoire vive'),
-                                        TextInput::make('gpu')
-                                            ->label('Carte graphique'),
-                                        TextInput::make('storage')
-                                            ->label('Espace disque'),
+                                        Select::make('platform_id')->label('Système')->relationship('platform', 'name')->searchable()->preload()->required(),
+                                        Select::make('tier')->label('Niveau')->options(RequirementTier::class)->required(),
+                                        TextInput::make('os_version')->label('Version du systeme'),
+                                        TextInput::make('cpu')->label('Processeur'),
+                                        TextInput::make('ram')->label('Mémoire vive'),
+                                        TextInput::make('gpu')->label('Carte graphique'),
+                                        TextInput::make('storage')->label('Espace disque'),
                                     ])
                                     ->columns(2)
                                     ->collapsed()
                                     ->addActionLabel('Ajouter une configuration')
                                     ->columnSpanFull(),
                             ]),
-                        Tab::make('Medias')
+                        Tab::make('Médias complémentaires')
                             ->schema([
-                                Repeater::make('media_uploads')
-                                    ->label('Medias du jeu')
+                                Repeater::make('complementary_media_uploads')
+                                    ->label('Médias complémentaires (facultatifs)')
                                     ->schema([
                                         Select::make('collection_name')
-                                            ->label('Type de media')
+                                            ->label('Type de média')
                                             ->options([
-                                                'trailers' => 'Trailer',
-                                                'gameplay' => 'Gameplay',
                                                 'short_plays' => 'Short play',
-                                                'screenshots' => 'Capture d’ecran',
+                                                'videos' => 'Vidéo complémentaire',
+                                                'extra_media' => 'Image ou vidéo complémentaire',
                                             ])
                                             ->live()
                                             ->required(),
-                                        TextInput::make('name')
-                                            ->label('Nom affiche')
-                                            ->required(),
+                                        TextInput::make('name')->label('Nom affiché')->required(),
                                         FileUpload::make('file')
-                                            ->label('Fichier media')
+                                            ->label('Fichier média')
                                             ->disk('local')
-                                            ->directory('product-media')
+                                            ->directory('product-media/extras')
                                             ->visibility('private')
-                                            ->acceptedFileTypes(fn (Get $get): array => $get('collection_name') === 'screenshots'
-                                                ? ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
+                                            ->imagePreviewHeight('220px')
+                                            ->imageAspectRatio(fn (Get $get): ?string => $get('collection_name') === 'extra_media' ? '16 / 9' : null)
+                                            ->panelLayout('grid')
+                                            ->openable()
+                                            ->downloadable()
+                                            ->acceptedFileTypes(fn (Get $get): array => $get('collection_name') === 'extra_media'
+                                                ? ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'video/mp4', 'video/webm', 'video/quicktime']
                                                 : ['video/mp4', 'video/webm', 'video/quicktime'])
                                             ->required()
                                             ->columnSpanFull(),
                                     ])
                                     ->columns(2)
                                     ->collapsed()
-                                    ->addActionLabel('Ajouter un media')
+                                    ->addActionLabel('Ajouter un média complémentaire')
                                     ->dehydrated(false)
                                     ->columnSpanFull(),
                             ]),

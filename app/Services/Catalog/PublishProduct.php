@@ -18,9 +18,7 @@ class PublishProduct
         $issues = [];
         $product->loadMissing(['publisher', 'versions.files', 'systemRequirements']);
 
-        if (! $product->getFirstMedia('cover')) {
-            $issues[] = 'Ajouter une jaquette principale.';
-        }
+        array_push($issues, ...$product->requiredMediaIssues());
         if ($product->price_amount <= 0) {
             $issues[] = 'Le prix doit être supérieur à zéro.';
         }

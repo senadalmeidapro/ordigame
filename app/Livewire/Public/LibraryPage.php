@@ -71,7 +71,7 @@ class LibraryPage extends Component
 
     public function render(): View
     {
-        $productsQuery = Product::query()->with('media');
+        $productsQuery = Product::query()->readyForCatalog()->with('media');
 
         if (filled($this->search)) {
             $search = trim($this->search);
@@ -111,11 +111,13 @@ class LibraryPage extends Component
                 ->limit(12)
                 ->get(),
             'featuredProducts' => Product::query()
+                ->readyForCatalog()
                 ->with(['media', 'publisher', 'categories', 'genres'])
                 ->latest('published_at')
                 ->limit(5)
                 ->get(),
             'latestProducts' => Product::query()
+                ->readyForCatalog()
                 ->with('media')
                 ->latest('created_at')
                 ->limit(10)

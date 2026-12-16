@@ -59,6 +59,18 @@ enum CoverFormat: string
         };
     }
 
+    public function previewHeight(): string
+    {
+        return match ($this) {
+            self::HeaderCapsule => '220px',
+            self::SmallCapsule => '200px',
+            self::MainCapsule => '260px',
+            self::VerticalCapsule => '320px',
+            self::LibraryHero => '160px',
+            self::LibraryCapsule => '580px',
+        };
+    }
+
     /** @return array<string> */
     public function acceptedMimeTypes(): array
     {

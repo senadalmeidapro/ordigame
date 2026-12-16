@@ -3,6 +3,7 @@
 namespace App\Livewire\Public;
 
 use App\Models\Catalog\Product;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -13,6 +14,7 @@ class DetailPage extends Component
     public function mount(string $slug): void
     {
         $this->product = Product::query()
+            ->readyForCatalog()
             ->where('slug', $slug)
 //            ->where('status', ProductStatus::Published->value)
             ->firstOrFail();
@@ -29,6 +31,7 @@ class DetailPage extends Component
 
         if ($categoryIds !== [] || $genreIds !== []) {
             $relatedProducts = Product::query()
+                ->readyForCatalog()
                 ->with('media')
                 ->whereKeyNot($this->product->getKey())
                 ->where(function ($query) use ($categoryIds, $genreIds): void {
@@ -47,7 +50,19 @@ class DetailPage extends Component
 
         return view('livewire.public.detail-page', [
             'product' => $this->product,
-            'screenshots' => $this->product->getMedia('screenshots'),
+            'descriptionHtml' => RichContentRenderer::make($this->product->description)
+                ->fileAttachmentsDisk('public')
+                ->fileAttachmentsVisibility('public')
+                ->toHtml(),
+            'trailer' => $this->product->getFirstMedia('trailers'),
+            'gameplays' => $this->product->getMedia('gameplay'),
+            'artworks' => $this->product->getMedia('artworks')
+                ->merge($this->product->getMedia('screenshots'))
+                ->take(6)
+                ->values(),
+            'complementaryMedia' => collect(['short_plays', 'videos', 'extra_media'])
+                ->flatMap(fn (string $collection) => $this->product->getMedia($collection))
+                ->values(),
             'relatedProducts' => $relatedProducts,
             'reviews' => $this->product->reviews()
 //                ->where('status', ReviewStatus::Published->value)

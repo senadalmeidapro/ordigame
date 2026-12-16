@@ -50,7 +50,10 @@ class ProductCoverVariantsRelationManager extends RelationManager
                 ImageColumn::make('preview')
                     ->label('Jaquette')
                     ->getStateUsing(fn (Media $record): string => $record->getUrl())
-                    ->height(96),
+                    ->height(fn (Media $record): string => CoverFormat::tryFrom((string) $record->getCustomProperty('format', ''))?->previewHeight() ?? '220px')
+                    ->extraImgAttributes(fn (Media $record): array => [
+                        'style' => 'aspect-ratio:'.(CoverFormat::tryFrom((string) $record->getCustomProperty('format', ''))?->ratio() ?? '16/9').';object-fit:contain;',
+                    ]),
                 TextColumn::make('custom_properties.format')
                     ->label('Format')
                     ->getStateUsing(fn (Media $record): string => CoverFormat::tryFrom((string) $record->getCustomProperty('format', ''))?->label() ?? '-')
@@ -74,6 +77,9 @@ class ProductCoverVariantsRelationManager extends RelationManager
                         FileUpload::make('file')
                             ->label('Image de jaquette')
                             ->image()
+                            ->imagePreviewHeight(fn (Get $get): string => CoverFormat::tryFrom((string) $get('format'))?->previewHeight() ?? '260px')
+                            ->imageAspectRatio(fn (Get $get): ?string => CoverFormat::tryFrom((string) $get('format'))?->ratio())
+                            ->panelLayout('grid')
                             ->disk('local')
                             ->directory('product-media/cover-variants')
                             ->visibility('private')
@@ -106,6 +112,9 @@ class ProductCoverVariantsRelationManager extends RelationManager
                         FileUpload::make('file')
                             ->label('Nouvelle image')
                             ->image()
+                            ->imagePreviewHeight(fn (Get $get): string => CoverFormat::tryFrom((string) $get('format'))?->previewHeight() ?? '260px')
+                            ->imageAspectRatio(fn (Get $get): ?string => CoverFormat::tryFrom((string) $get('format'))?->ratio())
+                            ->panelLayout('grid')
                             ->disk('local')
                             ->directory('product-media/cover-variants')
                             ->visibility('private')

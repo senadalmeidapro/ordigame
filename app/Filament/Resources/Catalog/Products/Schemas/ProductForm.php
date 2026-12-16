@@ -46,13 +46,11 @@ class ProductForm
                 ->schema([
                     Grid::make(1)
                         ->schema([
-                            Placeholder::make('current_cover')
-                                ->label('Jaquette principale actuelle')
-                                ->content(fn (?Product $record): string => self::coverPreview($record))
-                                ->html(),
                             FileUpload::make('cover_upload')
                                 ->label('Nouvelle jaquette principale')
                                 ->image()
+                                ->imagePreviewHeight('580px')
+                                ->imageAspectRatio('2 / 3')
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
                                 ->rules(CoverFormat::LibraryCapsule->validationRules())
                                 ->validationMessages(['dimensions' => 'La jaquette principale doit respecter le format 2:3 et mesurer au minimum 600 x 900 pixels.'])
@@ -60,6 +58,7 @@ class ProductForm
                                 ->directory('product-media/covers')
                                 ->visibility('private')
                                 ->dehydrated(false)
+                                ->required(fn (?Product $record): bool => ! $record?->getFirstMedia('cover'))
                                 ->live()
                                 ->afterStateUpdated(function (?TemporaryUploadedFile $state, Set $set, Get $get): void {
                                     if (! $state || (bool) $get('colors_are_manual')) {
@@ -81,7 +80,7 @@ class ProductForm
                                     $set('primary_color', $colors['primary_color']);
                                     $set('secondary_color', $colors['secondary_color']);
                                 })
-                                ->helperText('Format fixe : '.CoverFormat::LibraryCapsule->label().'. Les images plus grandes sont admises si elles gardent ces proportions.'),
+                                ->helperText('Obligatoire pour chaque jeu. Format fixe : '.CoverFormat::LibraryCapsule->label().'. Les images plus grandes sont admises si elles gardent ces proportions.'),
                         ])
                         ->columnSpan(['default' => 1, 'lg' => 2]),
                     Grid::make(1)
@@ -205,6 +204,28 @@ class ProductForm
                 ->columnSpanFull(),
             RichEditor::make('description')
                 ->label('Description')
+                ->toolbarButtons([
+                    // Text formatting
+                    ['bold', 'italic', 'underline', 'strike'],
+
+                    // Headings and paragraphs
+                    ['paragraph', 'h2', 'h3', 'h4'],
+
+                    // Text alignment
+                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+
+                    // Content structure
+                    ['blockquote', 'bulletList', 'orderedList'],
+
+                    // Advanced content
+                    ['link', 'code', 'codeBlock', 'table'],
+
+                    // Editing
+                    ['attachFiles', 'undo', 'redo', 'clearFormatting'],
+                ])
+                ->fileAttachmentsDisk('public')
+                ->fileAttachmentsDirectory('product-media/descriptions')
+                ->fileAttachmentsVisibility('public')
                 ->columnSpanFull(),
         ];
     }
@@ -230,6 +251,6 @@ class ProductForm
             return 'Aucune jaquette principale ajoutee.';
         }
 
-        return '<img src="'.e($media->getUrl()).'" alt="Jaquette principale" style="max-height: 200px; width: auto; border-radius: 0.5rem;">';
+        return '<img src="'.e($media->getUrl()).'" alt="Jaquette principale" style="display:block; width:min(100%, 386px); height:auto; max-height:580px; aspect-ratio:2 / 3; object-fit:contain; border-radius:0.75rem;">';
     }
 }
