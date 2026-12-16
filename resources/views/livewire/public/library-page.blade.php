@@ -1,40 +1,38 @@
 <div class="og-page">
-    <header class="og-page__header">
-        <h1 class="og-page__title">{{ __('Catalogue') }}</h1>
-        <p class="og-page__lead">{{ __('Tous les jeux disponibles au téléchargement.') }}</p>
-    </header>
+    <x-ui.layout.page-header
+        title="{{ __('Catalogue') }}"
+        description="{{ __('Explorez les jeux disponibles au téléchargement et trouvez votre prochaine expérience.') }}"
+        class="og-page-header"
+    >
+        <x-slot:breadcrumbs>
+            <x-ui.navigation.breadcrumb :items="[
+                ['label' => __('Accueil'), 'url' => route('home')],
+                ['label' => __('Catalogue')],
+            ]" />
+        </x-slot>
+    </x-ui.layout.page-header>
 
     @if ($products->isEmpty())
-        <p class="og-empty">{{ __('Aucun jeu disponible pour le moment.') }}</p>
+        <x-ui.data-display.empty-state
+            class="mt-8"
+            title="{{ __('Aucun jeu disponible pour le moment.') }}"
+            description="{{ __('Le catalogue sera bientôt enrichi. Revenez un peu plus tard.') }}"
+        >
+            <x-slot:action>
+                <x-ui.buttons.button href="{{ route('home') }}" variant="primary">{{ __('Retour à l’accueil') }}</x-ui.buttons.button>
+            </x-slot>
+        </x-ui.data-display.empty-state>
     @else
-        <div class="og-grid">
+        <div class="og-grid mt-8">
             @foreach ($products as $product)
                 @include('partials.product-card', ['product' => $product])
             @endforeach
         </div>
 
         @if ($products->hasPages())
-            <nav class="og-pagination" aria-label="{{ __('Pagination') }}">
-                @if ($products->onFirstPage())
-                    <span class="og-page-link is-disabled">{{ __('Précédent') }}</span>
-                @else
-                    <button type="button" class="og-page-link" wire:click="previousPage" wire:loading.attr="disabled">
-                        {{ __('Précédent') }}
-                    </button>
-                @endif
-
-                <span class="og-page-link is-current">
-                    {{ __('Page :current sur :total', ['current' => $products->currentPage(), 'total' => $products->lastPage()]) }}
-                </span>
-
-                @if ($products->hasMorePages())
-                    <button type="button" class="og-page-link" wire:click="nextPage" wire:loading.attr="disabled">
-                        {{ __('Suivant') }}
-                    </button>
-                @else
-                    <span class="og-page-link is-disabled">{{ __('Suivant') }}</span>
-                @endif
-            </nav>
+            <div class="mt-10">
+                <x-ui.navigation.pagination :paginator="$products" />
+            </div>
         @endif
     @endif
 </div>

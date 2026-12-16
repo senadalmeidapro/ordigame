@@ -1,48 +1,72 @@
 <div class="og-page">
-    <header class="og-page__header">
-        <h1 class="og-page__title">{{ __('Contact') }}</h1>
-        <p class="og-page__lead">{{ __('Une question ? Écrivez-nous via le formulaire ci-dessous.') }}</p>
-    </header>
+    <x-ui.layout.page-header
+        title="{{ __('Contact') }}"
+        description="{{ __('Une question ? Écrivez-nous, nous vous répondrons dans les meilleurs délais.') }}"
+        class="og-page-header"
+    >
+        <x-slot:breadcrumbs>
+            <x-ui.navigation.breadcrumb :items="[
+                ['label' => __('Accueil'), 'url' => route('home')],
+                ['label' => __('Contact')],
+            ]" />
+        </x-slot>
+    </x-ui.layout.page-header>
 
     @if ($sent)
-        <p class="og-alert og-alert--success">{{ __('Votre message a bien été envoyé.') }}</p>
+        <div class="mt-8">
+            <x-ui.feedback.alert variant="success" title="{{ __('Message envoy?') }}">
+                {{ __('Votre message a bien été envoyé. Nous reviendrons vers vous rapidement.') }}
+            </x-ui.feedback.alert>
+        </div>
     @endif
 
-    <form wire:submit="submit" class="og-card og-form">
-        <div class="og-field">
-            <label for="name" class="og-label">{{ __('Nom') }}</label>
-            <input id="name" type="text" wire:model="name" class="og-input @error('name') is-invalid @enderror">
-            @error('name')
-                <span class="og-error">{{ $message }}</span>
-            @enderror
-        </div>
+    <div class="mt-8 max-w-3xl">
+        <x-ui.data-display.card padding="lg">
+            <form wire:submit="submit" class="space-y-5">
+                <x-ui.forms.input
+                    name="name"
+                    label="{{ __('Nom') }}"
+                    wire:model="name"
+                    required
+                    placeholder="{{ __('Votre nom') }}"
+                    autocomplete="name"
+                />
 
-        <div class="og-field">
-            <label for="email" class="og-label">{{ __('Adresse e-mail') }}</label>
-            <input id="email" type="email" wire:model="email" class="og-input @error('email') is-invalid @enderror">
-            @error('email')
-                <span class="og-error">{{ $message }}</span>
-            @enderror
-        </div>
+                <x-ui.forms.input
+                    name="email"
+                    type="email"
+                    label="{{ __('Adresse e-mail') }}"
+                    wire:model="email"
+                    required
+                    placeholder="vous@exemple.com"
+                    autocomplete="email"
+                />
 
-        <div class="og-field">
-            <label for="subject" class="og-label">{{ __('Sujet') }}</label>
-            <input id="subject" type="text" wire:model="subject" class="og-input @error('subject') is-invalid @enderror">
-            @error('subject')
-                <span class="og-error">{{ $message }}</span>
-            @enderror
-        </div>
+                <x-ui.forms.input
+                    name="subject"
+                    label="{{ __('Sujet') }}"
+                    wire:model="subject"
+                    required
+                    placeholder="{{ __('Comment pouvons-nous vous aider ?') }}"
+                />
 
-        <div class="og-field">
-            <label for="message" class="og-label">{{ __('Message') }}</label>
-            <textarea id="message" wire:model="message" class="og-textarea @error('message') is-invalid @enderror"></textarea>
-            @error('message')
-                <span class="og-error">{{ $message }}</span>
-            @enderror
-        </div>
+                <x-ui.forms.textarea
+                    name="message"
+                    label="{{ __('Message') }}"
+                    wire:model="message"
+                    required
+                    rows="6"
+                    placeholder="{{ __('Décrivez votre demande...') }}"
+                />
 
-        <div class="og-form__actions">
-            <button type="submit" class="og-button">{{ __('Envoyer') }}</button>
-        </div>
-    </form>
+                <div class="flex items-center gap-3 pt-2">
+                    <x-ui.buttons.button type="submit" variant="primary" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="submit">{{ __('Envoyer le message') }}</span>
+                        <span wire:loading wire:target="submit">{{ __('Envoi...') }}</span>
+                    </x-ui.buttons.button>
+                    <p class="text-sm text-ui-muted dark:text-zinc-400">{{ __('Nous respectons votre confidentialit?.') }}</p>
+                </div>
+            </form>
+        </x-ui.data-display.card>
+    </div>
 </div>

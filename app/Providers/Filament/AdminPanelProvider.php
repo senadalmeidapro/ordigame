@@ -14,6 +14,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
+use Filament\FontProviders\LocalFontProvider;
 use App\Http\Middleware\UseAdminGuard;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -21,6 +22,8 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Illuminate\Foundation\Vite;
+use Illuminate\Support\HtmlString;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -44,12 +47,18 @@ class AdminPanelProvider extends PanelProvider
 //            ->databaseNotifications(position: DatabaseNotificationsPosition::Sidebar)
             ->brandName('OrdiGame')
             ->homeUrl(config('app.url'))
+            ->viteTheme('resources/css/filament/admin.css')
+            ->font('Inter', provider: LocalFontProvider::class)
+            ->darkMode()
+            ->themeSwitcher()
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<style>.ordigame-centered-tabs > .fi-tabs { width: 100%; justify-content: center; }</style>',
+                fn (): HtmlString => new HtmlString(
+                    app(Vite::class)->fonts().'<style>.ordigame-centered-tabs > .fi-tabs { width: 100%; justify-content: center; }</style>',
+                ),
             )
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#4263EB'),
             ])
             ->navigationGroups([
                 'Catalogue',
